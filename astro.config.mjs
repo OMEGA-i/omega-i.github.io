@@ -9,6 +9,9 @@ export default defineConfig({
       ],
     },
   },
+  redirects: {
+    ...Object.fromEntries(["en","zh"].flatMap(lang => [["joystick","omega-steer"],["supermimickit","omega-tracker"]].map(([old,next])=>["/"+lang+"/reports/"+old+"/","/"+lang+"/reports/"+next+"/"])))
+  },
   devToolbar: { enabled: false },
   site: "https://omega-i.github.io",
   output: "static",

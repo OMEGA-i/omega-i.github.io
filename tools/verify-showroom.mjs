@@ -10,9 +10,9 @@ try{
   const absolute=path=>new URL(path,origin).href;
   await page.goto(absolute('/zh/'));
   assert.equal(await page.locator('.report h3').count(),7);
-  await page.goto(absolute('/en/reports/joystick/'));
-  assert.equal(await page.locator('a[href="https://omega-i.github.io/Joystick/"]').count(),1);
-  await page.goto('https://omega-i.github.io/SuperMimicKit/');
+  await page.goto(absolute('/en/reports/omega-steer/'));
+  assert.equal(await page.locator('a[href="https://omega-i.github.io/OmegaSteer/"]').count(),1);
+  await page.goto('https://omega-i.github.io/OmegaTracker/');
   const studio=page.locator('[data-tracker]');
   for(const body of ['G1','A3']){
     await studio.getByRole('radio',{name:body}).check();

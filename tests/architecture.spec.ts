@@ -116,10 +116,10 @@ test("SeMoCo plans tokens before updating all six tracks",async({page})=>{
   }
 });
 
-test("Joystick report links to one standalone demo",async({page})=>{
+test("Ω-Steer report links to one standalone demo",async({page})=>{
   for(const lang of ["en","zh"]){
     await page.setViewportSize({width:lang==="en"?375:1200,height:850});
-    await page.goto(`/${lang}/reports/joystick/`);
+    await page.goto(`/${lang}/reports/omega-steer/`);
     const film=page.locator("[data-studio-film]");
     for(const i of [1,2,3,4,0]){
       await film.locator("[data-shot]").nth(i).click();
@@ -127,7 +127,7 @@ test("Joystick report links to one standalone demo",async({page})=>{
     }
     await expect.poll(()=>film.locator("video").evaluate(v=>v.duration)).toBe(12);
     await expect(page.locator("[data-walk],[data-joystick]")).toHaveCount(0);
-    const target="https://omega-i.github.io/Joystick/"+(lang==="zh"?"zh/":"");
+    const target="https://omega-i.github.io/OmegaSteer/"+(lang==="zh"?"zh/":"");
     await expect(page.locator('a[href="'+target+'"]')).toHaveCount(1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
   }

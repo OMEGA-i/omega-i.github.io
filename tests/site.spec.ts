@@ -10,9 +10,9 @@ test("home, direct project links and persistent bilingual navigation", async ({
       "Omni Thinker",
       lang === "en" ? "Multimodal Parallel Generators" : "多模态并行生成器",
       "SeMoCo",
-      "Joystick",
-      "SuperMimicKit",
-      "OmegaPlayground",
+      "Ω-Steer",
+      "Ω-Tracker",
+      "Ω-Playground",
     ]);
     const covers = page.locator(".report img");
     await expect(covers).toHaveCount(7);
@@ -51,8 +51,8 @@ test("mobile offline from the lab and without WebGPU", async ({
   );
   for (const path of [
     "/zh/",
-    "/zh/reports/joystick/",
-    "/zh/reports/supermimickit/",
+    "/zh/reports/omega-steer/",
+    "/zh/reports/omega-tracker/",
 
     "/zh/projects/semoco/",
     "/zh/blog/simulation-data/",

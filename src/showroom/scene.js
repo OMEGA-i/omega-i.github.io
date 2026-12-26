@@ -1,4 +1,4 @@
-// The furnishing module is the original Joystick web/obstacles.js at 4664a0d.
+// The furnishing module is the original Ω-Steer web/obstacles.js at 4664a0d.
 import * as THREE from 'three';
 import { addObstacles } from './obstacles.js';
 export const dockWorld = [0, 0];

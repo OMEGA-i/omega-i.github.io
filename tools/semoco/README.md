@@ -7,4 +7,4 @@ For a generated NPZ containing joints, names, fps, prompt and seed, render each 
     python tools/semoco/retarget.py motion.npz robot.xml poses.json
     node tools/semoco/film.mjs http://localhost:4321 g1 poses.json dance.mp4
 
-The Three.js film uses the same Joystick showroom furnishings as the interactive viewers. The robots replay fitted poses without a physics controller. The blog's numerical results come from the public SeMoCo paper, Table 5, independently of these clips.
+The Three.js film uses the same Ω-Steer showroom furnishings as the interactive viewers. The robots replay fitted poses without a physics controller. The blog's numerical results come from the public SeMoCo paper, Table 5, independently of these clips.

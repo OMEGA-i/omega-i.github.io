@@ -14,7 +14,7 @@ const t=(en:string,zh:string)=>lang==="en"?en:zh;
 const r=reports(lang).find(r=>r.slug===Astro.params.slug)!;
 const thinker = r.slug==="omni-thinker";
 const generators = r.slug==="multimodal-parallel-generators";
-const joystick = r.slug==="joystick";
+const joystick = r.slug==="omega-steer";
 
 ---
 <Layout lang={lang} title={r.title} description={r.intro}>
@@ -22,7 +22,7 @@ const joystick = r.slug==="joystick";
     <div class="breadcrumb"><a href={`/${lang}/#reports`}>{t("Reports","技术报告")}</a> / {r.number} · {r.area}</div>
     <h1>{r.title}</h1>
     <p class="deck">{r.subtitle}</p>
-    {r.slug==="supermimickit" && <Physical lang={lang}/> }
+    {r.slug==="omega-tracker" && <Physical lang={lang}/> }
     {joystick && <JoystickReport lang={lang}/>}
     <div class="articlebody">
       {thinker ? <OmniThinker lang={lang}/> : generators ? <Generators lang={lang}/> : null}

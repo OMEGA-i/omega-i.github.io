@@ -1,6 +1,6 @@
 import type { Lang } from "./content";
 
-export const joystickDemo=(lang:Lang)=>"https://omega-i.github.io/Joystick/"+(lang==="zh"?"zh/":"");
+export const joystickDemo=(lang:Lang)=>"https://omega-i.github.io/OmegaSteer/"+(lang==="zh"?"zh/":"");
 
 export function reports(lang: Lang) {
   const t = (en:string, zh:string) => lang === "en" ? en : zh;
@@ -34,21 +34,21 @@ export function reports(lang: Lang) {
       image:"/research/semoco-flow.svg", links:[[t("Project page","项目主页"),"https://omega-i.github.io/SeMoCo-Page/"],[t("Paper","论文"),"https://arxiv.org/abs/2608.24334"],[t("Code","代码"),github("SeMoCo")],[t("Model","模型"),"https://huggingface.co/poisonousID/SeMoCo"],[t("Demo","演示"),project("semoco")]]
     },
     {
-      slug:"joystick", area:t("Controllable generation","可控生成"), title:"Joystick",
+      slug:"omega-steer", area:t("Controllable generation","可控生成"), title:"Ω-Steer",
       subtitle:t("Making motion generation controllable.","让动作生成接受实时控制。"),
-      intro:t("Joystick turns a velocity command into a whole-body motion reference that can change direction mid-stride.","Joystick 将速度指令转化为全身参考动作，让人形机器人在迈步途中调整方向。"),
-      image:"/joystick/studio.webp", links:[[t("Code","代码"),github("Joystick")],[t("Interactive demo","交互演示"),joystickDemo(lang)]]
+      intro:t("Ω-Steer turns a velocity command into a whole-body motion reference that can change direction mid-stride.","Ω-Steer 将速度指令转化为全身参考动作，让人形机器人在迈步途中调整方向。"),
+      image:"/joystick/studio.webp", links:[[t("Code","代码"),github("OmegaSteer")],[t("Interactive demo","交互演示"),joystickDemo(lang)]]
     },
     {
-      slug:"supermimickit", area:t("Physical intelligence","物理智能"), title:"SuperMimicKit",
+      slug:"omega-tracker", area:t("Physical intelligence","物理智能"), title:"Ω-Tracker",
       subtitle:t("A general-purpose motion tracker.","通用动作跟踪器。"),
       intro:t("Robots differ in proportions, joints and physical limits. We combine motion retargeting, physics simulation and reinforcement learning to study how humanoids can track a movement, maintain balance and respond to disturbances.","机器人的身材比例、关节配置与物理限制各不相同。我们结合动作重定向、物理仿真和强化学习，研究不同人形机器人如何跟踪动作、保持平衡并应对扰动。"),
-      image:"/previews/supermimickit-front.webp", links:[[t("Code","代码"),github("SuperMimicKit")],[t("Interactive demo","交互演示"),demo("SuperMimicKit")]]
+      image:"/previews/supermimickit-front.webp", links:[[t("Code","代码"),github("OmegaTracker")],[t("Interactive demo","交互演示"),demo("OmegaTracker")]]
     },
     {
-      slug:"simulation-data", area:t("Closed-loop learning","闭环学习"), title:"OmegaPlayground",
+      slug:"simulation-data", area:t("Closed-loop learning","闭环学习"), title:"Ω-Playground",
       subtitle:t("Closing the loop in simulation.","在仿真中形成学习闭环。"),
-      intro:t("Every action changes what the robot sees next. OmegaPlayground connects perception, planning and control in simulation. We use synchronized observations and trajectories to evaluate tasks and collect experience for post-training.","每个动作都会改变机器人下一刻看到的世界。OmegaPlayground 在仿真中连接感知、规划与控制，通过同步记录观测和轨迹来评估任务，并为后训练积累经验。"),
+      intro:t("Every action changes what the robot sees next. Ω-Playground connects perception, planning and control in simulation. We use synchronized observations and trajectories to evaluate tasks and collect experience for post-training.","每个动作都会改变机器人下一刻看到的世界。Ω-Playground 在仿真中连接感知、规划与控制，通过同步记录观测和轨迹来评估任务，并为后训练积累经验。"),
       image:"/previews/playground-front.webp", links:[[t("Code","代码"),github("OmegaPlayground")],[t("Interactive demo","交互演示"),demo("OmegaPlayground")]]
     }
   ].map((r,i)=>({...r,number:"0"+(i+1),url:`/${lang}/${["behaviorgpt","codec-and-generation","simulation-data"].includes(r.slug)?"blog":"reports"}/${r.slug}/`}));
