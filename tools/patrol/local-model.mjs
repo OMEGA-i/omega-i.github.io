@@ -2,15 +2,6 @@ import { createReadStream, existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 
-export function localJoystickModel() {
-  return localModel(
-    "Joystick",
-    "/__joystick_model/",
-    "__JOYSTICK_DEV_MODEL__",
-    "signature.json",
-    ["joystick.onnx"],
-  );
-}
 export function localPatrolModel(body) {
   return localModel(
     "patrol-rc/"+body,
@@ -21,8 +12,8 @@ export function localPatrolModel(body) {
   );
 }
 function localModel(folder, prefix, constant, manifestFile, assets) {
-  const root = folder.startsWith("patrol-rc/") ? process.env.PATROL_BUNDLE_DIR : process.env.JOYSTICK_MODEL_DIR;
-  const directory = root && resolve(root, folder.startsWith("patrol-rc/") ? folder.split("/")[1] : ".");
+  const root = process.env.PATROL_BUNDLE_DIR;
+  const directory = root && resolve(root, folder.split("/")[1]);
   const files = new Set([manifestFile,...assets]);
   const available = directory && [...files].every(name => existsSync(join(directory,name)));
   return {

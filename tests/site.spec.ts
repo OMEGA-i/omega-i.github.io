@@ -21,7 +21,7 @@ test("home, direct project links and persistent bilingual navigation", async ({
       await cover.scrollIntoViewIfNeeded();
       await expect.poll(() => cover.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     }
-    for (const slug of ["joystick", "supermimickit", "playground", "semoco"]) {
+    for (const slug of ["supermimickit", "playground", "semoco"]) {
       const response = await page.goto("/" + lang + "/projects/" + slug + "/");
       expect(response?.status()).toBe(200);
       await expect(page.locator("h1")).toBeVisible();
@@ -52,7 +52,7 @@ test("mobile offline from the lab and without WebGPU", async ({
   );
   for (const path of [
     "/zh/",
-    "/zh/projects/joystick/",
+    "/zh/reports/joystick/",
     "/zh/projects/supermimickit/",
     "/zh/projects/playground/",
     "/zh/projects/semoco/",
@@ -77,26 +77,6 @@ test("SeMoCo offers two generated dance prompts", async ({page}) => {
   await page.getByRole("button", {name:"Side steps and a turn"}).click();
   await expect(page.locator(".semstage video")).toHaveAttribute("src",/^\/phrases\/g1\/dance\.mp4\?v=[0-9a-f]{12}$/);
   await expect(page.locator("[data-prompt]")).toContainText("spins around");
-});
-
-test("recorded Joystick commands preserve their identity when inputs change", async ({
-  page,
-}) => {
-  await page.goto("/en/projects/joystick/");
-  const preset = page.locator("[data-preset]");
-  await expect(page.locator("[data-status]")).toContainText("0.8 / 0.25");
-  await preset.selectOption("backward");
-  await expect(page.locator("[data-status]")).toContainText("-0.3 / 0");
-  await expect(page.locator("[data-joystick] [data-mode]")).toHaveText(
-    "Pre-generated motion",
-  );
-  await page.locator("[data-body]").getByRole("radio",{name:"A3"}).check();
-  await expect(page.locator("[data-view][data-avatar=a3] canvas")).toBeVisible();
-  await expect(page.locator("[data-follow]")).toBeVisible();
-  await page.locator("[data-frame]").fill("50");
-  await expect(page.locator("[data-joystick] [data-time]")).toHaveText(
-    "2.00 s",
-  );
 });
 
 test("Playground camera changes share one clock and finish at the recorded receipt", async ({

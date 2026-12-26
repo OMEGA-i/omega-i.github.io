@@ -8,19 +8,7 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  verify-joystick:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Verify all released checkpoints, browser graph and sample files
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download g1-webgpu-v1 --repo OMEGA-i/Joystick --dir "$RUNNER_TEMP/joystick"
-          cd "$RUNNER_TEMP/joystick"
-          sha256sum -c "$GITHUB_WORKSPACE/tools/joystick/release.sha256"
   publish:
-    needs: verify-joystick
     runs-on: ubuntu-latest
     environment: github-pages
     steps:
@@ -33,7 +21,6 @@ jobs:
       - name: Build static pages with same-origin patrol models
         run: npm run build
         env:
-          PUBLIC_JOYSTICK_MODEL_MANIFEST: /models/joystick-mixed-v1/signature.json
           PUBLIC_G1_PATROL_MANIFEST: /models/g1/patrol.json
           PUBLIC_A3_PATROL_MANIFEST: /models/a3/patrol.json
       - name: Download and verify pinned patrol assets
@@ -42,9 +29,6 @@ jobs:
         run: |
           lock=tools/patrol/release-lock.json
           gh release download "$(jq -r .tag "$lock")" --repo "$(jq -r .repo "$lock")" --pattern 'patrol-*-v2.zip' --dir "$RUNNER_TEMP/patrol"
-          gh release download g1-webgpu-mixed-v1 --repo OMEGA-i/Joystick --pattern joystick.onnx.gz --pattern signature.json --dir dist/models/joystick-mixed-v1
-          (cd dist/models/joystick-mixed-v1 && sha256sum -c ../../../tools/joystick/browser.sha256)
-          python3 tools/joystick/stage.py dist/models/joystick-mixed-v1
           python3 tools/patrol/release.py stage "$RUNNER_TEMP/patrol" dist
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

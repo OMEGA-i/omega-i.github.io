@@ -1,8 +1,8 @@
 import { defineConfig } from "astro/config";
-import { localJoystickModel, localPatrolModel } from "./tools/joystick/local-model.mjs";
+import { localPatrolModel } from "./tools/patrol/local-model.mjs";
 export default defineConfig({
   vite: {
-    plugins: [localJoystickModel(), localPatrolModel("g1"),localPatrolModel("a3")],
+    plugins: [localPatrolModel("g1"),localPatrolModel("a3")],
     optimizeDeps: {
       include: [
         "onnxruntime-web/webgpu",

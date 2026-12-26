@@ -9,14 +9,9 @@ try{
   page.on('pageerror',e=>errors.push(String(e)));
   const absolute=path=>new URL(path,origin).href;
   await page.goto(absolute('/zh/'));
-  assert.deepEqual(await page.locator('.project h3').allTextContents(),['Joystick','SeMoCo','SuperMimicKit','PlayGround']);
-  await page.goto(absolute('/en/projects/joystick/'));
-  await page.locator('[data-vx]').fill('.67');await page.locator('[data-vy]').fill('-.23');
-  const started=Date.now();
-  await page.locator('[data-run]').click();
-  await page.waitForFunction(()=>/Generated motion reference|unavailable/i.test(document.querySelector('[data-joystick] [data-status]').textContent),null,{timeout:1800000});
-  const generated=await page.locator('[data-joystick] [data-status]').textContent();
-  assert.match(generated,/Generated motion reference/);console.log(generated,Math.round((Date.now()-started)/1000)+" s including cold load");
+  assert.equal(await page.locator('.report h3').count(),7);
+  await page.goto(absolute('/en/reports/joystick/'));
+  assert.equal(await page.locator('a[href="https://omega-i.github.io/Joystick/"]').count(),1);
   await page.goto(absolute('/en/projects/supermimickit/'));
   const studio=page.locator('[data-tracker]');
   for(const body of ['G1','A3']){
@@ -30,7 +25,7 @@ try{
   const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true});
   await mobile.addInitScript(()=>Object.defineProperty(navigator,'gpu',{value:undefined}));
   for(const lang of ['zh','en']){
-    await mobile.goto(absolute('/'+lang+'/'));await mobile.locator('.project').last().waitFor();
+    await mobile.goto(absolute('/'+lang+'/'));await mobile.locator('.report').last().waitFor();
     assert.equal(await mobile.locator('.imagebox img').evaluateAll(imgs=>imgs.every(i=>i.naturalWidth>0)),true);
   }
   await mobile.goto(absolute('/zh/projects/playground/'));

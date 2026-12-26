@@ -127,15 +127,10 @@ test("Joystick report links to one standalone demo",async({page})=>{
     }
     await expect.poll(()=>film.locator("video").evaluate(v=>v.duration)).toBe(12);
     await expect(page.locator("[data-walk],[data-joystick]")).toHaveCount(0);
-    const demo=page.locator('a[href="/'+lang+'/projects/joystick/"]');
-    await expect(demo).toHaveCount(1);
-    await expect(page.locator(".recipe tbody tr")).toHaveCount(3);
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
-    await demo.click();
-    await page.locator("[data-preset]").selectOption("backward");
-    await expect(page.locator("[data-status]")).toContainText("-0.3 / 0");
-    await page.locator("[data-joystick] [data-frame]").fill("50");
-    await expect(page.locator("[data-joystick] [data-time]")).toHaveText("2.00 s");
+    const target="https://omega-i.github.io/Joystick/"+(lang==="zh"?"zh/":"");
+    await expect(page.locator('a[href="'+target+'"]')).toHaveCount(1);
+    const legacy=await page.request.get('/'+lang+'/projects/joystick/');
+    expect(await legacy.text()).toContain(target);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
   }
 });

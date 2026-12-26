@@ -1,4 +1,5 @@
 ---
+import {joystickDemo} from "../../../reports";
 import Layout from "../../../layouts/Layout.astro";
 import MotionStudio from "../../../components/MotionStudio.astro";
 import Tracker from "../../../components/Tracker.astro";
@@ -16,12 +17,13 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang,
   en = lang === "en",
   p = Astro.props.project;
+if(p.id==="joystick") return Astro.redirect(joystickDemo(lang),301);
 ---
 
 <Layout lang={lang} title={p.name} description={p.description[en ? 0 : 1]}>
   <article class="wrap detail">
     <div class="breadcrumb">
-      <a href={"/" + lang + "/#projects"}>{en ? "Research" : "研究"}</a>{" "}
+      <a href={"/" + lang + "/#reports"}>{en ? "Research" : "研究"}</a>{" "}
       <span>/</span> {p.topic[en ? 0 : 1]}
     </div>
     <header class="project-intro">
@@ -29,14 +31,11 @@ const lang = Astro.params.lang as Lang,
     <p class="deck">{p.description[en ? 0 : 1]}</p>
     </header>
     {p.id === "supermimickit" && <Tracker lang={lang} />}
-    {(p.id === "playground" || p.id === "joystick") && (
+    {p.id === "playground" && (
       <>
       <a href={"https://github.com/OMEGA-i/"+p.name}>{p.name} · GitHub ↗</a>
       {p.id === "playground" && <a href="https://github.com/OMEGA-i/PlayGround/releases/tag/showroom-inspection-v1"> · {en?"Recordings and telemetry":"录屏与运行数据"} ↗</a>}
-      <MotionStudio
-        lang={lang}
-        initial={p.id === "joystick" ? "reference" : "scene"}
-      />
+      <MotionStudio lang={lang} />
       </>
     )}
     {p.id === "semoco" && (

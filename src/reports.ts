@@ -1,5 +1,7 @@
 import type { Lang } from "./content";
 
+export const joystickDemo=(lang:Lang)=>"https://omega-i.github.io/Joystick/"+(lang==="zh"?"zh/":"");
+
 export function reports(lang: Lang) {
   const t = (en:string, zh:string) => lang === "en" ? en : zh;
   const project = (id:string) => `/${lang}/projects/${id}/`;
@@ -34,7 +36,7 @@ export function reports(lang: Lang) {
       slug:"joystick", area:t("Controllable generation","可控生成"), title:"Joystick",
       subtitle:t("Making motion generation controllable.","让动作生成接受实时控制。"),
       intro:t("Joystick turns a velocity command into a whole-body motion reference that can change direction mid-stride.","Joystick 将速度指令转化为全身参考动作，让人形机器人在迈步途中调整方向。"),
-      image:"/joystick/studio.webp", links:[[t("Code","代码"),github("Joystick")],[t("Interactive demo","交互演示"),project("joystick")]]
+      image:"/joystick/studio.webp", links:[[t("Code","代码"),github("Joystick")],[t("Interactive demo","交互演示"),joystickDemo(lang)]]
     },
     {
       slug:"supermimickit", area:t("Physical intelligence","物理智能"), title:"SuperMimicKit",
