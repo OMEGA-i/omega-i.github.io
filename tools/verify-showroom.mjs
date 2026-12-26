@@ -12,7 +12,7 @@ try{
   assert.equal(await page.locator('.report h3').count(),7);
   await page.goto(absolute('/en/reports/joystick/'));
   assert.equal(await page.locator('a[href="https://omega-i.github.io/Joystick/"]').count(),1);
-  await page.goto(absolute('/en/projects/supermimickit/'));
+  await page.goto('https://omega-i.github.io/SuperMimicKit/');
   const studio=page.locator('[data-tracker]');
   for(const body of ['G1','A3']){
     await studio.getByRole('radio',{name:body}).check();
@@ -28,7 +28,7 @@ try{
     await mobile.goto(absolute('/'+lang+'/'));await mobile.locator('.report').last().waitFor();
     assert.equal(await mobile.locator('.imagebox img').evaluateAll(imgs=>imgs.every(i=>i.naturalWidth>0)),true);
   }
-  await mobile.goto(absolute('/zh/projects/playground/'));
+  await mobile.goto('https://omega-i.github.io/PlayGround/zh/');
   const episode=mobile.locator('[data-episode]'),video=episode.locator('video');
   await episode.locator('[data-event]').first().click();
   await mobile.waitForFunction(()=>document.querySelector('[data-episode] video').currentTime>1);

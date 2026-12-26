@@ -8,7 +8,7 @@ const track = JSON.parse(await readFile(poses,'utf8'));
 const browser = await chromium.launch({channel:'chrome'});
 try {
   const page = await browser.newPage({viewport:{width:1920,height:1080}});
-  await page.goto(new URL('/inspection/warehouse-layout.json',origin).href);
+  await page.goto(new URL('/en/projects/semoco/',origin).href);
   await page.evaluate(async ({body,track,mode})=>{
     document.body.innerHTML='<canvas></canvas>';
     document.body.style.margin='0';

@@ -195,38 +195,6 @@ export const projects = [
       "BehaviorGPT 的动作生成主干：将检索蒸馏的动作语义与 7 级残差量化运动学细节解耦，采用分部位流匹配生成全身动作。",
     ],
   },
-  {
-    id: "supermimickit",
-    layer: "03",
-    name: "SuperMimicKit",
-    cover: "/previews/supermimickit-front.webp",
-    repo: "https://github.com/OMEGA-i/SuperMimicKit",
-    alt: [
-      "G1 tracking a turning reference in the showroom",
-      "展厅中 G1 跟踪转身动作，叠加同帧参考姿态",
-    ],
-    topic: ["Whole-body control · 50 Hz RL tracking", "全身控制 · 50 Hz 物理跟踪"],
-    description: [
-      "Multi-embodiment RL physics tracking under gravity and contact. Inspect live WebGPU tracking accuracy and disturbance recovery.",
-      "跨本体物理强化学习跟踪框架，在重力与接触约束下评估跟踪精度与抗扰能力，支持浏览器端 WebGPU 实时交互。",
-    ],
-  },
-  {
-    id: "playground",
-    layer: "04",
-    name: "PlayGround",
-    cover: "/inspection/cover.webp",
-    repo: "https://github.com/OMEGA-i/PlayGround",
-    alt: [
-      "Third-person view of G1 on the warehouse inspection route",
-      "第三人称镜头中的 G1 仓内巡检",
-    ],
-    topic: ["Closed-loop sim · Data flywheel", "闭环仿真 · 导航数据飞轮"],
-    description: [
-      "Closed-loop warehouse patrol with pose feedback. Synchronizes ego RGB-D, proprioception and actions to post-train the Shared Action Expert.",
-      "基于位姿反馈的仓库多站点巡检与返航仿真，同步采集第一视角视频、本体状态与动作，反哺共享 Action Expert 导航后训练。",
-    ],
-  },
 ] as const;
 
 export const semoco = {

@@ -4,6 +4,7 @@ export const joystickDemo=(lang:Lang)=>"https://omega-i.github.io/Joystick/"+(la
 
 export function reports(lang: Lang) {
   const t = (en:string, zh:string) => lang === "en" ? en : zh;
+  const demo=(name:string)=>"https://omega-i.github.io/"+name+"/"+(lang==="zh"?"zh/":"");
   const project = (id:string) => `/${lang}/projects/${id}/`;
   const github = (name:string) => "https://github.com/OMEGA-i/" + name;
   return [
@@ -42,13 +43,13 @@ export function reports(lang: Lang) {
       slug:"supermimickit", area:t("Physical intelligence","物理智能"), title:"SuperMimicKit",
       subtitle:t("A general-purpose motion tracker.","通用动作跟踪器。"),
       intro:t("Robots differ in proportions, joints and physical limits. We combine motion retargeting, physics simulation and reinforcement learning to study how humanoids can track a movement, maintain balance and respond to disturbances.","机器人的身材比例、关节配置与物理限制各不相同。我们结合动作重定向、物理仿真和强化学习，研究不同人形机器人如何跟踪动作、保持平衡并应对扰动。"),
-      image:"/previews/supermimickit-front.webp", links:[[t("Code","代码"),github("SuperMimicKit")],["UMR",github("UMR")],["MotionViewer",github("MotionViewer")],[t("Interactive demo","交互演示"),project("supermimickit")]]
+      image:"/previews/supermimickit-front.webp", links:[[t("Code","代码"),github("SuperMimicKit")],["UMR",github("UMR")],["MotionViewer",github("MotionViewer")],[t("Interactive demo","交互演示"),demo("SuperMimicKit")]]
     },
     {
-      slug:"simulation-data", area:t("Closed-loop learning","闭环学习"), title:"OMEGA-PlayGround",
+      slug:"simulation-data", area:t("Closed-loop learning","闭环学习"), title:"OmegaPlayground",
       subtitle:t("Closing the loop in simulation.","在仿真中形成学习闭环。"),
-      intro:t("Every action changes what the robot sees next. OMEGA-PlayGround connects perception, planning and control in simulation. We use synchronized observations and trajectories to evaluate tasks and collect experience for post-training.","每个动作都会改变机器人下一刻看到的世界。OMEGA-PlayGround 在仿真中连接感知、规划与控制，通过同步记录观测和轨迹来评估任务，并为后训练积累经验。"),
-      image:"/previews/playground-front.webp", links:[[t("Code","代码"),github("PlayGround")],[t("Interactive demo","交互演示"),project("playground")],[t("Motion Studio","运动实验台"),"/"+lang+"/studio/"]]
+      intro:t("Every action changes what the robot sees next. OmegaPlayground connects perception, planning and control in simulation. We use synchronized observations and trajectories to evaluate tasks and collect experience for post-training.","每个动作都会改变机器人下一刻看到的世界。OmegaPlayground 在仿真中连接感知、规划与控制，通过同步记录观测和轨迹来评估任务，并为后训练积累经验。"),
+      image:"/previews/playground-front.webp", links:[[t("Code","代码"),github("PlayGround")],[t("Interactive demo","交互演示"),demo("PlayGround")]]
     }
   ].map((r,i)=>({...r,number:"0"+(i+1),url:`/${lang}/${["behaviorgpt","codec-and-generation","simulation-data"].includes(r.slug)?"blog":"reports"}/${r.slug}/`}));
 }

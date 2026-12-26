@@ -16,15 +16,15 @@ export const notes = [
   },
   {
     slug: "simulation-data",
-    project: "Joystick × PlayGround",
+    project: "Joystick × OmegaPlayground",
     projectId: "playground",
     title: [
-      "Why use simulation to collect embodied interaction data?",
-      "为什么用仿真生产具身交互数据？",
+      "OmegaPlayground · Closing the loop in simulation",
+      "OmegaPlayground · 闭环仿真与数据采集",
     ],
     summary: [
-      "Joystick turns movement intent into a whole-body reference. PlayGround records what the robot sees and what its actions change as it carries out a task.",
-      "Joystick 把运动意图变成全身动作参考，PlayGround 让机器人带着任务进入场景，记录它沿途看见什么、做了什么，以及行动带来的结果。",
+      "Joystick turns movement intent into a whole-body reference. OmegaPlayground records what the robot sees and what its actions change as it carries out a task.",
+      "Joystick 把运动意图变成全身动作参考，OmegaPlayground 让机器人带着任务进入场景，记录它沿途看见什么、做了什么，以及行动带来的结果。",
     ],
     cover: "/research/simulation-cover.webp",
   },
