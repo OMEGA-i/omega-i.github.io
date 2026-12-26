@@ -44,9 +44,9 @@ const coverCaption=behavior
       [eventTime("inbound"),en?"The command changes":"下达转向指令",en?"Inbound dwell is complete. The next target is the side aisle.":"收货口停留完成，下一个目标切换到侧通道。"],
       [turning,en?"The body responds":"机身开始响应",en?"Pelvis yaw has moved 10° from its heading at departure.":"相对出站朝向，骨盆角度首次变化超过 10°。"],
       [Number(eventTime("clear").toFixed(2)),en?"Entering the inventory aisle":"进入库存区通道",en?"The measured path reaches the waypoint in the inventory aisle.":"实测轨迹到达通往库存区的途经点。"]
-    ].map(([sec,title,body])=><a href={`https://omega-i.github.io/PlayGround/${en?"":"zh/"}?view=ego&t=${sec}#scene`}><small>{sec} s ↗</small><strong>{title}</strong><span>{body}</span></a>)}</figure>
+    ].map(([sec,title,body])=><a href={`https://omega-i.github.io/OmegaPlayground/${en?"":"zh/"}?view=ego&t=${sec}#scene`}><small>{sec} s ↗</small><strong>{title}</strong><span>{body}</span></a>)}</figure>
     <p>{en?`At inventory, the task requires four continuous seconds within 0.55 m of the station at a measured speed of at most 0.28 m/s. G1 meets that condition at ${eventTime("inventory")} s and finishes its return at 60.04 s. If we kept only the final success label, we would lose the distinction between seeing the station, reaching it and staying there long enough. The simulation record lets us recover all three from the same journey.`:`到了库存区，“检查完成”也有具体含义：G1 须在站点半径 0.55 米内，以不超过 0.28 米/秒的实测地速连续停留 4 秒。它在 ${eventTime("inventory")} 秒满足条件，于 60.04 秒完成返航。如果只保存最后一个“成功”标签，就会丢掉看见库位、走到库位、停够时间之间的区别。保留这一趟的交互记录，我们才能分别回答这三个问题。`}</p>
-    <p><a href={`https://omega-i.github.io/PlayGround/${en?"":"zh/"}#scene`}>{en?"Watch the full inspection":"查看完整巡检与同步地图"} →</a></p></section>
+    <p><a href={`https://omega-i.github.io/OmegaPlayground/${en?"":"zh/"}#scene`}>{en?"Watch the full inspection":"查看完整巡检与同步地图"} →</a></p></section>
   </div>}{!behavior && !sim && <section id="depth"><Packet lang={lang}/></section>}</div>
   {behavior && <Architecture lang={lang} />}
 </article>

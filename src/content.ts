@@ -142,9 +142,9 @@ export const behaviorGpt = {
       step: "04",
       title: ["Closed-loop simulation", "闭环仿真"],
       subtitle: ["How did the movement change the scene?", "动作如何改变下一刻的观测？"],
-      summary: ["In OMEGA-PlayGround, each step changes the simulated camera view and body state. If a turn runs wide, the measured position and heading inform the next steering command.", "在 OMEGA-PlayGround 中，每一步都会改变相机视野和机身状态。如果转弯半径偏大，系统就能根据实测位置和朝向修正下一步的转向指令。"],
+      summary: ["In OmegaPlayground, each step changes the simulated camera view and body state. If a turn runs wide, the measured position and heading inform the next steering command.", "在 OmegaPlayground 中，每一步都会改变相机视野和机身状态。如果转弯半径偏大，系统就能根据实测位置和朝向修正下一步的转向指令。"],
       link: "blog/simulation-data/",
-      linkLabel: ["Report 07 · OMEGA-PlayGround", "报告 07 · OMEGA-PlayGround"],
+      linkLabel: ["Report 07 · OmegaPlayground", "报告 07 · OmegaPlayground"],
     },
   ],
   companionRepos: [

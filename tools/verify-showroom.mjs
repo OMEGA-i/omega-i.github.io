@@ -28,7 +28,7 @@ try{
     await mobile.goto(absolute('/'+lang+'/'));await mobile.locator('.report').last().waitFor();
     assert.equal(await mobile.locator('.imagebox img').evaluateAll(imgs=>imgs.every(i=>i.naturalWidth>0)),true);
   }
-  await mobile.goto('https://omega-i.github.io/PlayGround/zh/');
+  await mobile.goto('https://omega-i.github.io/OmegaPlayground/zh/');
   const episode=mobile.locator('[data-episode]'),video=episode.locator('video');
   await episode.locator('[data-event]').first().click();
   await mobile.waitForFunction(()=>document.querySelector('[data-episode] video').currentTime>1);

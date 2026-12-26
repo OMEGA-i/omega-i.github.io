@@ -2,8 +2,8 @@
 import {mediaUrl} from "../../media";
 const {lang,patrol=false}=Astro.props;
 const t=(en:string,zh:string)=>lang==="en"?en:zh;
-const repo=patrol?"PlayGround":"SuperMimicKit";
-const file="/previews/"+repo.toLowerCase();
+const repo=patrol?"OmegaPlayground":"SuperMimicKit";
+const file="/previews/"+(patrol?"playground":"supermimickit");
 const stages=patrol?[["01",t("Observe","观测")],["02",t("Plan","规划")],["03",t("Track","跟踪")],["04",t("Measure","测量")]]:[["25 Hz",t("Reference","参考动作")],["50 Hz",t("Policy","跟踪策略")],["200 Hz",t("Physics","物理仿真")],["50 Hz",t("Feedback","状态反馈")]];
 ---
 <figure class="film">

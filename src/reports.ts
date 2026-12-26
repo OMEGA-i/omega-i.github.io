@@ -49,7 +49,7 @@ export function reports(lang: Lang) {
       slug:"simulation-data", area:t("Closed-loop learning","闭环学习"), title:"OmegaPlayground",
       subtitle:t("Closing the loop in simulation.","在仿真中形成学习闭环。"),
       intro:t("Every action changes what the robot sees next. OmegaPlayground connects perception, planning and control in simulation. We use synchronized observations and trajectories to evaluate tasks and collect experience for post-training.","每个动作都会改变机器人下一刻看到的世界。OmegaPlayground 在仿真中连接感知、规划与控制，通过同步记录观测和轨迹来评估任务，并为后训练积累经验。"),
-      image:"/previews/playground-front.webp", links:[[t("Code","代码"),github("PlayGround")],[t("Interactive demo","交互演示"),demo("PlayGround")]]
+      image:"/previews/playground-front.webp", links:[[t("Code","代码"),github("OmegaPlayground")],[t("Interactive demo","交互演示"),demo("OmegaPlayground")]]
     }
   ].map((r,i)=>({...r,number:"0"+(i+1),url:`/${lang}/${["behaviorgpt","codec-and-generation","simulation-data"].includes(r.slug)?"blog":"reports"}/${r.slug}/`}));
 }

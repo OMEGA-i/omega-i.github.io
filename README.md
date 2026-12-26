@@ -6,8 +6,8 @@ BehaviorGPT studies how humanoids revise speech and whole-body motion when instr
 
 ## Local development
 
-Bilingual Astro site for Joystick, SeMoCo, SuperMimicKit and PlayGround. Use Node 24, install with `npm ci`, then run `npm run dev`. Open `/en/` or `/zh/`. The theme selector and language switch work on project and article pages.
+Bilingual Astro site for Joystick, SeMoCo, SuperMimicKit and OmegaPlayground. Use Node 24, install with `npm ci`, then run `npm run dev`. Open `/en/` or `/zh/`. The theme selector and language switch work on project and article pages.
 
 ## Publishing
 
-Run `npm run build` and `npm run preview` before dispatching the Pages workflow. Reports link to independent interactive demos hosted by [Joystick](https://omega-i.github.io/Joystick/), [SuperMimicKit](https://omega-i.github.io/SuperMimicKit/) and [PlayGround](https://omega-i.github.io/PlayGround/).
+Run `npm run build` and `npm run preview` before dispatching the Pages workflow. Reports link to independent interactive demos hosted by [Joystick](https://omega-i.github.io/Joystick/), [SuperMimicKit](https://omega-i.github.io/SuperMimicKit/) and [OmegaPlayground](https://omega-i.github.io/OmegaPlayground/).
