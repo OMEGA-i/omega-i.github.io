@@ -13,7 +13,7 @@ const t=(en:string,zh:string)=>lang==="en"?en:zh;
 const mission=t("The Omni Embodied Generalist AI (OMEGA) Team advances general-purpose embodied intelligence.","OMEGA 团队致力于推进通用具身智能研究。");
 const capabilities=[
  [t("Interaction","交互"),t("Understand and respond.","理解与回应。"),t("Interpret language, gestures and conversational context. Coordinate speech, gaze and expressive whole-body movement.","结合语言、手势与对话语境理解意图，用协调的语音、视线与全身动作回应。")],
- [t("Mobility","移动"),t("Move with purpose.","随意图改变路线。"),t("Navigate changing environments, anticipate obstacles and adapt movement to new instructions along the way.","在动态环境中预判障碍，随时根据新的指令与周围环境调整行进路线。")],
+ [t("Navigation","导航"),t("Navigate with intent.","根据意图规划路线。"),t("Understand spatial context, plan routes, anticipate obstacles, and adapt to changing environments and instructions in real time.","理解空间布局，规划路线，预判障碍，并根据环境变化和新指令实时调整行进路线。")],
  [t("Manipulation","操作"),t("Act on the world.","与物体互动。"),t("Coordinate the whole body to reach, grasp and carry objects, adjusting to feedback throughout the task.","协调全身完成伸手、抓取和搬运，在执行过程中根据反馈持续调整动作。")]
 ];
 ---
@@ -45,7 +45,7 @@ const capabilities=[
         <h3>{t("Behavior is the language of embodied intelligence.","行为是具身智能的语言。")}</h3>
         <div>
           <p>{t("We listen while moving, anticipate what comes next and adjust our actions as the world around us changes. At the heart of BehaviorGPT is a simple idea: human behavior should be modeled as a whole.","我们一边走路一边倾听，预判接下来会发生什么，随环境变化调整行动。BehaviorGPT 的核心理念是将人类行为作为一个整体来建模。")}</p>
-          <p>{t("BehaviorGPT brings together first-person vision, speech and dialogue history to jointly model what to say and how to act. A shared representation connects interaction, mobility and manipulation, coordinating speech and whole-body motion in meaning and rhythm.","BehaviorGPT 融合第一视角视觉、语音和对话历史，联合建模说什么与如何行动。交互、移动和操作共享同一套行为表征，让语音与全身动作在含义和节奏上相互配合。")}</p>
+          <p>{t("BehaviorGPT brings together first-person vision, speech and dialogue history to jointly model what to say and how to act. A shared representation connects interaction, navigation and manipulation, coordinating speech and whole-body motion in meaning and rhythm.","BehaviorGPT 融合第一视角视觉、语音和对话历史，联合建模说什么与如何行动。交互、导航和操作共享同一套行为表征，让语音与全身动作在含义和节奏上相互配合。")}</p>
         </div>
       </div>
       <BehaviorThesis lang={lang}/>
