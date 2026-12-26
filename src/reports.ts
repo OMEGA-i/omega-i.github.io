@@ -33,8 +33,8 @@ export function reports(lang: Lang) {
     {
       slug:"joystick", area:t("Controllable generation","可控生成"), title:"Joystick",
       subtitle:t("Making motion generation controllable.","让动作生成接受实时控制。"),
-      intro:t("How can a generator follow a change of direction mid-stride? Joystick translates changing velocity and steering commands into continuous whole-body movement. Compare the requested path with the generated gait, then try the command in 3D.","迈步途中如何改变方向？Joystick 把不断变化的速度与转向指令转化为连续的全身动作。对比目标路径与生成的步态，再进入三维实验台体验同一条指令。"),
-      image:"/joystick/studio.webp", links:[[t("Code","代码"),github("Joystick")],[t("Interactive demo","交互演示"),"/"+lang+"/reports/joystick/#demo"],[t("Standalone","独立实验台"),project("joystick")]]
+      intro:t("Joystick turns a velocity command into a whole-body motion reference that can change direction mid-stride.","Joystick 将速度指令转化为全身参考动作，让人形机器人在迈步途中调整方向。"),
+      image:"/joystick/studio.webp", links:[[t("Code","代码"),github("Joystick")],[t("Interactive demo","交互演示"),project("joystick")]]
     },
     {
       slug:"supermimickit", area:t("Physical intelligence","物理智能"), title:"SuperMimicKit",

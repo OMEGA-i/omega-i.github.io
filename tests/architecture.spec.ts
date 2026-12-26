@@ -116,7 +116,7 @@ test("SeMoCo plans tokens before updating all six tracks",async({page})=>{
   }
 });
 
-test("Joystick report shows reference clips and the original interactive demo",async({page})=>{
+test("Joystick report links to one standalone demo",async({page})=>{
   for(const lang of ["en","zh"]){
     await page.setViewportSize({width:lang==="en"?375:1200,height:850});
     await page.goto(`/${lang}/reports/joystick/`);
@@ -126,20 +126,12 @@ test("Joystick report shows reference clips and the original interactive demo",a
       await expect.poll(()=>film.locator("video").evaluate(v=>Math.floor(v.currentTime/2.4))).toBe(i);
     }
     await expect.poll(()=>film.locator("video").evaluate(v=>v.duration)).toBe(12);
-    const chart=page.locator("[data-walk]");
-    await chart.scrollIntoViewIfNeeded();
-    await expect(chart.locator("[data-trace]")).toHaveAttribute("d",/^M/);
-    await chart.locator("input").fill("20");
-    await chart.locator("[data-next]").click();
-    await expect(chart.locator("output")).toHaveText("0.84 s");
-    for(const name of ["forward","left","idle","backward","diagonal"]){
-      const button=chart.locator(`[data-sample="${name}"]`);
-      await button.click();
-      await expect(button).toHaveAttribute("aria-pressed","true");
-    }
-    await chart.locator("input").fill("59");
-    await expect(chart.locator("output")).toHaveText("2.36 s");
-    await expect(chart.locator("[data-joint]")).toHaveCount(30);
+    await expect(page.locator("[data-walk],[data-joystick]")).toHaveCount(0);
+    const demo=page.locator('a[href="/'+lang+'/projects/joystick/"]');
+    await expect(demo).toHaveCount(1);
+    await expect(page.locator(".recipe tbody tr")).toHaveCount(3);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
+    await demo.click();
     await page.locator("[data-preset]").selectOption("backward");
     await expect(page.locator("[data-status]")).toContainText("-0.3 / 0");
     await page.locator("[data-joystick] [data-frame]").fill("50");
