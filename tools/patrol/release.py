@@ -9,7 +9,7 @@ FILES = ("actor.onnx", "gait.f32", "warehouse.xml", "patrol.json", "NOTICE", "UN
 LOCK = Path(__file__).with_name("release-lock.json")
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
-def package(inputs, destination, license_file):
+def package(inputs, destination, license_file, robot_assets):
     destination.mkdir(parents=True,exist_ok=True)
     assets = {}
     for body in ("g1","a3"):
@@ -28,10 +28,10 @@ def package(inputs, destination, license_file):
             notices = {
                 "NOTICE": attribution.encode(),
                 "UNITREE-LICENSE": license_file.read_bytes(),
-                "ROBOT-LICENSE": (LOCK.parents[2]/"public"/"joystick"/(body+"-LICENSE")).read_bytes(),
+                "ROBOT-LICENSE": (robot_assets/"joystick"/(body+"-LICENSE")).read_bytes(),
             }
             if body == "a3":
-                notices["NOTICE"] += (LOCK.parents[2]/"public/media/a3/source_NOTICE").read_bytes()
+                notices["NOTICE"] += (robot_assets/"media/a3/source_NOTICE").read_bytes()
             for member in FILES:
                 data = notices[member] if member in notices else (source/member).read_bytes()
                 z.writestr(zipfile.ZipInfo(member),data,compress_type=zipfile.ZIP_DEFLATED)
@@ -51,7 +51,9 @@ if __name__=="__main__":
     p=argparse.ArgumentParser();sub=p.add_subparsers(dest="action",required=True)
     for name in ("package","stage"):
         s=sub.add_parser(name);s.add_argument("inputs",type=Path);s.add_argument("destination",type=Path)
-        if name=="package":s.add_argument("license",type=Path)
+        if name=="package":
+            s.add_argument("license",type=Path)
+            s.add_argument("--robot-assets", type=Path, default=LOCK.parents[3]/"Joystick/pages/public")
     a=p.parse_args()
-    if a.action=="package":package(a.inputs,a.destination,a.license)
+    if a.action=="package":package(a.inputs,a.destination,a.license,a.robot_assets)
     else:stage(a.inputs,a.destination)

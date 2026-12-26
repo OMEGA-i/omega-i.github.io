@@ -19,7 +19,7 @@ export async function makeEye(canvas, signal, cfg, tracking = false) {
   const targetHeight = cfg.body === "g1" ? .78 : 1.02;
   const vertical = new THREE.Vector3(0,0,1);
   const initialOffset = portraitOffset(targetHeight);
-  const model=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(cfg.body==="a3"?"/joystick/a3/robot.glb":"/joystick/g1.glb")).scene;
+  const model=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(cfg.body==="a3"?"https://omega-i.github.io/Joystick/joystick/a3/robot.glb":"https://omega-i.github.io/Joystick/joystick/g1.glb")).scene;
   const links=cfg.bodyNames.flatMap((name,i)=>{
     const node=model.getObjectByName(name);return node?[[node,i]]:[];
   });

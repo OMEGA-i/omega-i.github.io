@@ -129,8 +129,6 @@ test("Joystick report links to one standalone demo",async({page})=>{
     await expect(page.locator("[data-walk],[data-joystick]")).toHaveCount(0);
     const target="https://omega-i.github.io/Joystick/"+(lang==="zh"?"zh/":"");
     await expect(page.locator('a[href="'+target+'"]')).toHaveCount(1);
-    const legacy=await page.request.get('/'+lang+'/projects/joystick/');
-    expect(await legacy.text()).toContain(target);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
   }
 });

@@ -1,5 +1,4 @@
 ---
-import {joystickDemo} from "../../../reports";
 import Layout from "../../../layouts/Layout.astro";
 import MotionStudio from "../../../components/MotionStudio.astro";
 import Tracker from "../../../components/Tracker.astro";
@@ -17,7 +16,6 @@ export function getStaticPaths() {
 const lang = Astro.params.lang as Lang,
   en = lang === "en",
   p = Astro.props.project;
-if(p.id==="joystick") return Astro.redirect(joystickDemo(lang),301);
 ---
 
 <Layout lang={lang} title={p.name} description={p.description[en ? 0 : 1]}>

@@ -196,22 +196,6 @@ export const projects = [
     ],
   },
   {
-    id: "joystick",
-    layer: "02",
-    name: "Joystick",
-    cover: "/joystick/cover.webp",
-    repo: "https://github.com/OMEGA-i/Joystick",
-    alt: [
-      "G1 striding across its generated path and command arrow",
-      "G1 沿地面的生成轨迹与指令箭头斜向迈步",
-    ],
-    topic: ["Command interface · 25 Hz reference", "指令接口 · 25 Hz 全身参考"],
-    description: [
-      "Translates velocity and steering commands into embodiment-specific 25 Hz whole-body motion references for G1, A3 and SIH2300.",
-      "将速度与转向指令实时转换为适配 G1、A3、SIH2300 本体的 25 Hz 全身参考动作，作为跟踪策略上层接口。",
-    ],
-  },
-  {
     id: "supermimickit",
     layer: "03",
     name: "SuperMimicKit",

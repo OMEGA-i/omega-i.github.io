@@ -24,7 +24,7 @@ try {
     renderer.setSize(1920,1080);
     const cam=new T.PerspectiveCamera(portraitFov,16/9,.03,60);
     cam.up.set(0,0,1);
-    const robot=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(body==='g1'?'/joystick/g1.glb':'/joystick/a3/robot.glb')).scene;
+    const robot=(await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(body==='g1'?'https://omega-i.github.io/Joystick/joystick/g1.glb':'https://omega-i.github.io/Joystick/joystick/a3/robot.glb')).scene;
     robot.traverse(o=>{if(o.isMesh)o.castShadow=true;});
     scene.add(robot);
     const basis=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2);

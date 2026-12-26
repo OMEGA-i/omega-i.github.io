@@ -37,3 +37,5 @@ sh tools/mobile-film.sh
 ```
 
 The camera encoder verifies every pelvis XY sample against the recorded route. Tracking clips retain measured and reference link transforms for frame inspection. The two camera films share the 25 Hz record clock; mobile transcodes preserve frame count.
+
+The package command reads robot licenses from the sibling Joystick checkout. For another location pass `--robot-assets /path/to/Joystick/pages/public`. The stage command only needs the verified patrol archives.

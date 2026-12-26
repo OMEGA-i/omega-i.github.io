@@ -29,4 +29,4 @@ The manual Pages workflow performs the same build, downloads the pinned attachme
 
 ## Attribution
 
-Apache-2.0 covers team-authored source. Third-party dependencies, robot geometry, model weights, fonts and motion media retain their separate terms. Unitree and AGIBOT asset provenance accompanies the GLB files in public/joystick. The AGIBOT notice and license are in public/media/a3. Inter is distributed under the SIL Open Font License in public/fonts/OFL.txt.
+Apache-2.0 covers team-authored source. Third-party dependencies, robot geometry, model weights, fonts and motion media retain their separate terms. Robot geometry, provenance and license notices are maintained in [Joystick Pages](https://github.com/OMEGA-i/Joystick/tree/main/pages/public). Inter is distributed under the SIL Open Font License in public/fonts/OFL.txt.
