@@ -43,7 +43,7 @@ export function reports(lang: Lang) {
       slug:"supermimickit", area:t("Physical intelligence","物理智能"), title:"SuperMimicKit",
       subtitle:t("A general-purpose motion tracker.","通用动作跟踪器。"),
       intro:t("Robots differ in proportions, joints and physical limits. We combine motion retargeting, physics simulation and reinforcement learning to study how humanoids can track a movement, maintain balance and respond to disturbances.","机器人的身材比例、关节配置与物理限制各不相同。我们结合动作重定向、物理仿真和强化学习，研究不同人形机器人如何跟踪动作、保持平衡并应对扰动。"),
-      image:"/previews/supermimickit-front.webp", links:[[t("Code","代码"),github("SuperMimicKit")],["UMR",github("UMR")],["MotionViewer",github("MotionViewer")],[t("Interactive demo","交互演示"),demo("SuperMimicKit")]]
+      image:"/previews/supermimickit-front.webp", links:[[t("Code","代码"),github("SuperMimicKit")],[t("Interactive demo","交互演示"),demo("SuperMimicKit")]]
     },
     {
       slug:"simulation-data", area:t("Closed-loop learning","闭环学习"), title:"OmegaPlayground",
