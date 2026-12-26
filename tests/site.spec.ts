@@ -6,19 +6,21 @@ test("home, direct project links and persistent bilingual navigation", async ({
 }) => {
   for (const lang of ["en", "zh"]) {
     await page.goto("/" + lang + "/");
-    await expect(page.locator(".project h3")).toHaveText([
-      "Joystick",
+    await expect(page.locator(".report h3")).toHaveText([
+      lang === "en" ? "Why BehaviorGPT?" : "为什么是 BehaviorGPT？",
+      "Omni Thinker",
+      lang === "en" ? "Multimodal Parallel Generators" : "多模态并行生成器",
       "SeMoCo",
+      "Joystick",
       "SuperMimicKit",
-      "PlayGround",
+      "OMEGA-PlayGround",
     ]);
-    expect(
-      await page
-        .locator(".imagebox img")
-        .evaluateAll((images) =>
-          images.every((image) => (image as HTMLImageElement).naturalWidth > 0),
-        ),
-    ).toBeTruthy();
+    const covers = page.locator(".report img");
+    await expect(covers).toHaveCount(7);
+    for (const cover of await covers.all()) {
+      await cover.scrollIntoViewIfNeeded();
+      await expect.poll(() => cover.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    }
     for (const slug of ["joystick", "supermimickit", "playground", "semoco"]) {
       const response = await page.goto("/" + lang + "/projects/" + slug + "/");
       expect(response?.status()).toBe(200);

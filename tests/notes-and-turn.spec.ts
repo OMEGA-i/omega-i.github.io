@@ -18,7 +18,7 @@ test("both research features have both languages and the legacy turn link reache
     const links = await page.locator(".journal>a").evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute("href")!),
     );
-    expect(links).toHaveLength(2);
+    expect(links).toHaveLength(3);
     for (const link of links) {
       const response = await page.goto(link);
       expect(response?.status()).toBe(200);

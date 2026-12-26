@@ -1,0 +1,37 @@
+---
+import type { Lang } from "../../content";
+import ThinkerFigure from "../ThinkerFigure.astro";
+const {lang}=Astro.props as {lang:Lang};
+const t=(en:string,zh:string)=>lang==="en"?en:zh;
+---
+<p>{t("“Leave it by the sofa instead.” In our film, a humanoid hears those words while carrying a blue book. The reply takes a moment. Understanding it requires keeping track of the book, the new destination and the action already in progress.","“改放到沙发旁边吧。”短片中，人形机器人听到这句话时，手里还捧着一本蓝色的书。回答只需几个字，却要同时理解“它”指的是哪本书、目的地改到了哪里，以及手上哪些动作还要继续。")}</p>
+<p>{t("Omni Thinker faces two timing questions. How much computation should it spend interpreting the request? Once it has a reply, how quickly can it deliver the words? We first change how the decoder processes context, then use EAGLE-3 to draft and verify the reply.","这给 Omni Thinker 提出了两个问题。理解这句话需要多少计算？理解之后，又能多快说出回应？我们先改造解码器，让它可以反复处理同一段上下文，再接入 EAGLE-3，加快回复词元的生成。")}</p>
+<section id="loop">
+  <h2>01　Looped Transformer</h2>
+  <h3>{t("Revisit the context before choosing a token","在选择下一个词元之前，回看同一段上下文")}</h3>
+  <p>{t("Our starting point is the loop design in ","我们的循环设计参考了 Thinking Machines Lab 的 ")}<a href="https://thinkingmachines.ai/news/inkling-2-mini/">Inkling 2 Mini</a>{t(" from Thinking Machines Lab. A shared group of middle layers can revisit the same input and read a message from the preceding pass. This gives the model more computation before it emits a token.","。多轮计算复用同一组中间层，每轮都从相同的输入出发，并能读取上一轮传来的信息。这样，模型可以在输出一个词元前进行更多内部计算。")}</p>
+  <p>{t("We adapt the Qwen3-Omni Thinker decoder. After the early layers have incorporated visual features, we save the resulting representation x. A middle block of layers then runs for a configurable number of passes using the same weights. The final layers run once on the result.","我们改造了 Qwen3-Omni Thinker 的解码器。前段网络完成视觉特征注入后，先保存此时的表征 x。接着，选定的一组中间层使用同一套权重，按设定的轮数反复计算。最后，后段网络只处理最后一轮的结果。")}</p>
+  <ThinkerFigure lang={lang} kind="loop"/>
+  <p>{t("Each pass starts from x. What makes the second pass different is a message from the first. Before every shared layer, a learned gate reads the previous pass’s final output m alongside the current state h. The same message reaches every layer, but each layer learns its own way to use it.","每一轮都从 x 重新出发。第二轮之所以不同，在于它还能读取第一轮留下的信息。进入每个共享层之前，门控模块会同时读取上一轮的最终输出 m 和当前状态 h。各层收到同一份 m，却可以学会以不同方式使用它。")}</p>
+  <ThinkerFigure lang={lang} kind="gate"/>
+  <p>{t("The attention history also depends on the pass. When a new token arrives, each shared layer reads the keys and values stored for that same pass on earlier tokens. For a decoder with L layers, a block of B layers and P passes, the cache needs L + (P − 1)B logical slots. The extra passes reuse weights but still cost memory and compute.","注意力历史也要按轮次区分。处理新词元时，共享层读取的是历史词元在同一轮保存的键和值。若解码器有 L 层，循环块有 B 层，共运行 P 轮，就需要 L + (P − 1)B 个逻辑缓存槽。多轮计算可以复用权重，仍会增加缓存和计算开销。")}</p>
+  <p>{t("In audiovisual evaluations on OmniVideoBench and Daily-Omni, we compare one, two and three passes while varying the budget for written reasoning separately. Accuracy and GPU time per question tell us whether another pass is worth its cost. A short spoken reply poses a further challenge. Every new token would ordinarily run through the loop again.","在 OmniVideoBench 和 Daily-Omni 的音视频问答评测中，我们比较一轮、两轮和三轮计算，另行调整显式推理的词元预算，用准确率和每题 GPU 耗时衡量额外一轮是否值得。对话还有另一层开销。按常规自回归方式生成时，回答中的每个新词元都要重新走过循环块。")}</p>
+</section>
+<section id="eagle-3">
+  <h2>02　EAGLE-3</h2>
+  <h3>{t("Draft several tokens, then check them together","先起草多个词元，再一起验证")}</h3>
+  <p>{t("With the loop in place, Omni Thinker becomes the target model for speculative decoding. A smaller draft model proposes a continuation. The target evaluates several positions together under a causal mask, so each position sees only its own prefix. When several proposals agree with the target, one verification round advances the reply by several tokens.","完成循环改造后，我们把 Omni Thinker 作为投机解码的目标模型。较小的草稿模型先提出一段续写，目标模型通过因果掩码并行评估多个位置，每个位置只能看到自己的前缀。当连续多个候选符合目标模型的判断时，一轮验证就能让回复前进多个词元。")}</p>
+  <ThinkerFigure lang={lang} kind="draft"/>
+  <p>{t("EAGLE-3 combines features from lower, middle and upper target layers with the embedding of the newly sampled token. After the first proposal, the target has yet to process the draft. The drafter uses its own previous output in place of the missing target features. During training, it practices this same feedback step and learns to predict tokens directly, without having to reproduce the target’s hidden state.","EAGLE-3 融合目标模型浅层、中层和深层的特征，再结合刚采样的词元嵌入。第一步之后，目标模型还没有处理草稿，后续位置缺少对应的目标特征。草稿模型用上一步自己的输出补上这一位置。训练时也模拟这种回馈过程，直接学习预测词元，无须额外拟合目标模型的隐藏状态。")}</p>
+  <p>{t("The loop adds an integration detail. A physical layer inside the shared block produces several states for the same token. A feature tap in that block must identify both the layer and the pass. Training and inference need the same choice. After verification, only the committed prefix should remain in each pass’s cache.","循环结构带来一个具体的接入问题。同一个词元经过共享层时，每轮都会产生一份状态。如果在循环块内提取特征，就要同时指定层号与轮次，并确保训练和推理使用一致的取值。验证结束后，各轮的缓存也都应只保留已确认的前缀。")}</p>
+  <ThinkerFigure lang={lang} kind="verify"/>
+  <p>{t("The example uses greedy decoding. With sampling, the verifier uses acceptance probabilities and a correction distribution to preserve the target’s sampling distribution. A rejected branch never goes directly to speech synthesis.","图中采用贪心解码。随机采样时，需要通过接受概率和校正分布保持目标模型的采样分布。被拒绝的候选分支不会直接送入语音合成。")}</p>
+  <p>{t("For a reply as short as “By the sofa,” draft overhead can outweigh the saved work. To measure the benefit, compare the same loop configuration with drafting on and off. Track accepted tokens per round, time to first token, intervals between tokens and time to first audible speech. The last measurement includes speech synthesis. The illustrations here explain the method and do not report an Omni Thinker speedup.","对于“放在沙发旁”这样短的回答，起草本身的开销就可能超过节省的时间。评估时应固定循环轮数，对比开启和关闭草稿模型时每轮接受的词元数、首词元延迟、词元间隔，以及用户听见第一声回应的时间。最后一项还包含语音合成耗时。本文图示用于解释机制，尚未给出 Omni Thinker 的实测加速比。")}</p>
+  <aside>{t("Method reference","方法参考")} · <a href="https://arxiv.org/abs/2503.01840">Li et al. (2025), EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test ↗</a></aside>
+</section>
+<style>
+section{margin-top:48px;padding-top:10px;border-top:1px solid var(--rule);scroll-margin-top:24px}
+section h2{color:var(--accent);letter-spacing:-.03em}
+section h3{font-weight:560;font-size:clamp(19px,2vw,23px);margin:12px 0}
+aside{font-size:15px;border-left:3px solid var(--accent);padding:4px 16px;margin-top:28px}
+</style>

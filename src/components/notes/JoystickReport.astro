@@ -1,0 +1,123 @@
+---
+import type { Lang } from "../../content";
+import {mediaUrl} from "../../media";
+import Joystick from "../Joystick.astro";
+import samples from "../../../public/joystick/samples.json";
+const {lang}=Astro.props as {lang:Lang};
+const t=(en:string,zh:string)=>lang==="en"?en:zh;
+const names:Record<string,string>={diagonal:t("Diagonal","斜向"),forward:t("Forward","前进"),left:t("Sidestep","侧移"),backward:t("Backward","后退"),idle:t("Idle","静止")};
+---
+<figure class="studio-film" data-studio-film>
+  <video playsinline controls muted preload="metadata" poster={mediaUrl("/joystick/studio.webp")} src={mediaUrl("/joystick/studio.mp4")} aria-label={t("Joystick · five generated movement references","Joystick · 五组生成动作参考")}></video>
+  <div class="choices">
+    {[names.forward,names.diagonal,names.left,names.backward,t("Jog","慢跑")].map((name,i)=><button type="button" data-shot={i} aria-pressed={i===0}>{name}</button>)}
+    <a href="#demo">{t("Open 3D demo","进入三维实验台")} ↓</a>
+  </div>
+  <figcaption>{t("Five independent commands, each with 60 frames of motion. The joystick shows target velocity. The curve tracks the speed of the generated pelvis in the ground plane.","五条指令分别生成 60 帧动作。摇杆显示目标速度，曲线显示生成的骨盆在地面平面内的移动速率。")} <a href="https://github.com/OMEGA-i/Joystick/releases/tag/g1-webgpu-mixed-v1">{t("Model release","模型版本")} ↗</a></figcaption>
+</figure>
+<div class="articlebody">
+  <p>{t("“Walk diagonally” describes a family of movements. A navigation system has to be more specific. Move forward at 0.80 m/s and left at 0.25 m/s. If the destination changes, the next step should reflect the new command without breaking the current stride.","“斜着走”可以有许多种走法。导航系统给出的要求更具体：向前 0.80 米/秒，同时向左 0.25 米/秒。如果目的地改变，下一步就要响应新指令，同时接住正在进行的步伐。")}</p>
+  <h2>{t("From a caption to a control signal","从文字描述到控制信号")}</h2>
+  <p><a href={`/${lang}/blog/codec-and-generation/`}>SeMoCo</a>{t(" uses semantic tokens to plan an action and a conditional flow to fill in movement details. Joystick carries the idea of separating intent from detail into locomotion. The control signal specifies a velocity. A root trajectory describes where the body moves, and a pose sequence describes how the limbs move around it."," 用语义词元规划动作，再由条件流补充运动细节。Joystick 把意图与细节分开建模的思路用于移动控制。速度指令给出目标，根节点轨迹描述身体往哪里走，姿态序列决定四肢如何配合。")}</p>
+  <p>{t("The public Joystick implementation uses MotionBricks. Each humanoid has its own pose tokenizer, root generator and pose generator. These models are trained for that body’s joint layout and proportions. The released pipeline does not require SeMoCo weights or its seven-level residual codec.","公开版 Joystick 基于 MotionBricks。每种人形本体分别训练姿态分词器、根轨迹生成器和姿态生成器，适配各自的关节布局与身体比例。这套公开训练流程无需加载 SeMoCo 权重，也不依赖它的七级残差编码器。")}</p>
+  <figure data-walk>
+    <div class="board">
+      <div class="choices">{samples.samples.map((s,i)=><button type="button" data-sample={s.id} aria-pressed={i===0}>{names[s.id]}</button>)}</div>
+      <div class="command">{t("Forward / left","前进 / 向左")}　<b data-vector>0.80 / 0.25</b> m/s</div>
+      <div class="panels">
+        <div><strong>{t("Root trajectory","根节点轨迹")}</strong>
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <defs><pattern id="walk-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="currentColor" opacity=".18" fill="none"/></pattern></defs>
+            <rect width="240" height="240" fill="url(#walk-grid)"/>
+            <path d="M120 0V240M0 166H240" stroke="currentColor" opacity=".2"/>
+            <path data-goal stroke="var(--orange)" stroke-width="3" fill="none" stroke-dasharray="5 4"/>
+            <path data-trace stroke="var(--accent)" stroke-width="3" fill="none"/>
+            <circle cx="120" cy="166" r="4" fill="currentColor"/>
+            <circle data-root r="6" fill="var(--accent)"/>
+          </svg>
+          <small>{t("Top view · forward ↑","俯视 · 前进 ↑")}</small>
+        </div>
+        <div><strong>{t("Whole-body pose","全身姿态")}</strong>
+          <svg viewBox="0 0 240 240" aria-hidden="true">
+            <path d="M10 213H230" stroke="currentColor" opacity=".25"/>
+            {samples.parents.map((parent,j)=>parent>=0 && <line data-bone={j} stroke={samples.jointNames[j].startsWith("left")?"var(--accent)":"var(--muted)"} stroke-width="7" stroke-linecap="round"/>)}
+            {samples.parents.map((_,j)=><circle data-joint={j} r="3.5" fill="var(--paper)" stroke="currentColor" stroke-width="1.5"/>)}
+          </svg>
+          <small>{t("Pelvis-centered view","跟随骨盆视角")}</small>
+        </div>
+      </div>
+      <div class="tools-row">
+        <button type="button" data-toggle data-start={t("Play","播放")} data-stop={t("Pause","暂停")}>{t("Play","播放")}</button>
+        <input type="range" min="0" max="59" value="0" aria-label={t("Reference frame","参考帧")}/>
+        <output>0.00 s</output>
+        <button type="button" data-next>{t("Step","逐帧")} →</button>
+      </div>
+      <div data-error hidden>{t("Could not load this reference.","未能加载该参考动作。")}</div>
+    </div>
+    <figcaption>{t("Choose a velocity. The dashed line shows constant-speed travel under that command. The blue trace and the joint positions come from the same recorded 25 Hz reference. Blue limbs mark the left side. Switching commands loads a different clip.","选择速度指令。虚线表示按指令匀速行进的路径，蓝色轨迹和关节位置来自同一段 25 Hz 预生成参考动作。蓝色肢体代表左侧。切换指令会载入另一段样例。")}</figcaption>
+  </figure>
+  <h2>{t("Training three models for one body","为同一本体训练三个模型")}</h2>
+  <p>{t("Training starts with retargeted motion sampled at 50 Hz. We keep every second state and recompute forward kinematics and velocities at 25 Hz. A 64-frame training window covers 2.56 seconds.","训练数据来自 50 Hz 的重定向动作。每隔一帧取一个状态，在 25 Hz 下重新计算正向运动学和速度。一个 64 帧的训练窗口覆盖 2.56 秒。")}</p>
+  <ol>
+    <li><b>{t("Pose tokenizer. ","姿态分词器。")}</b>{t("Finite scalar quantization (FSQ) compresses poses into discrete codes. We check that decoding recovers joint positions relative to the root before training the generators.","有限标量量化（FSQ）把姿态压缩成离散编码。训练生成器之前，先检查解码后的关节相对根节点的位置能否还原。")}</li>
+    <li><b>{t("Root generator. ","根轨迹生成器。")}</b>{t("Given a movement command and starting context, predict a root trajectory. The diagonal example starts from an idle stance. Compare the first few frames with the straight command line above to see the transition into motion.","根据移动指令与起始状态预测根节点轨迹。斜向样例从静止姿态开始。对比上图前几帧的轨迹和笔直的指令线，可以看到起步时的过渡。")}</li>
+    <li><b>{t("Pose generator. ","姿态生成器。")}</b>{t("With the tokenizer frozen, learn to predict pose codes along the root trajectory. Decoding them gives a reference for the whole body. Watch how the left and right legs alternate while the pelvis moves forward.","冻结分词器，学习沿根轨迹预测姿态编码。解码后得到全身参考动作。观察骨盆前移时左右腿如何交替迈步。")}</li>
+  </ol>
+  <h2>{t("How a new command takes effect","新指令如何接上正在走的这一步")}</h2>
+  <p>{t("A controller may request a new segment before the previous one ends. The application must keep a continuous clock, join the references and sample the result at the tracker’s timestamps. The 25 Hz output rate tells us the spacing of reference frames, not how often the model runs.","控制器可能在上一段动作结束前请求下一段参考。应用层需要保留连续的时间轴，先拼接参考片段，再按跟踪器的时间戳采样。25 Hz 描述参考帧的间隔，模型的调用节奏可以独立设置。")}</p>
+  <div class="clock">
+    <small>{t("Reference timestamps (ms)","参考时间戳（毫秒）")}</small>
+    {["25 Hz","50 Hz"].map((rate,i)=><div><b>{rate}</b>{[0,20,40,60,80].map(ms=><span class:list={{between:ms%40!==0,absent:!i&&ms%40!==0}}>{ms}</span>)}</div>)}
+  </div>
+  <p>{t("The tracker needs a target every 20 ms. Halfway between two 40 ms reference frames, we interpolate root positions and hinge angles linearly and use spherical interpolation for rotations. SuperMimicKit then tracks the reference under physical constraints.","跟踪器每 20 毫秒需要一个目标。在相邻两帧相距 40 毫秒的参考动作之间，根位置与铰链关节角做线性插值，旋转采用四元数球面插值。随后由 SuperMimicKit 在物理约束下跟踪参考动作。")}</p>
+  <h2 id="demo">{t("Try the same command in 3D","在三维环境中试试同一条指令")}</h2>
+  <p>{t("Start with Diagonal, then compare Forward and Sidestep. Drag to orbit and scrub to inspect foot placement. The mode label distinguishes recorded references from on-device generation. Custom velocities require the WebGPU model.","从斜向开始，再对比前进与侧移。拖动旋转视角，用时间轴观察落脚位置。界面会标注预生成回放或设备端生成模式，自定义速度需要加载 WebGPU 模型。")}</p>
+</div>
+<Joystick lang={lang}/>
+<div class="articlebody"><a href="https://github.com/OMEGA-i/Joystick/tree/main/examples/g1-diagonal">{t("Reproduce the diagonal example","复现斜向行走样例")} ↗</a></div>
+<script>
+  import "../../walkDiagram";
+  for(const player of document.querySelectorAll("[data-studio-film]")){
+    const video=player.querySelector("video")!;
+    const buttons=player.querySelectorAll<HTMLButtonElement>("[data-shot]");
+    const update=()=>{
+      const index=Math.min(4,Math.floor(video.currentTime/2.4));
+      buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===index)));
+    };
+    buttons.forEach((b,i)=>b.onclick=()=>{
+      video.currentTime=i*2.4;
+      update();
+      void video.play().catch(()=>{});
+    });
+    video.addEventListener("timeupdate",update);
+    video.addEventListener("seeked",update);
+    player.querySelector("a")!.addEventListener("click",()=>video.pause());
+  }
+</script>
+<style>
+.studio-film{max-width:1120px;margin:36px auto}
+.studio-film video{display:block;width:100%;aspect-ratio:16/9;background:#0b1724;border-radius:14px}
+.studio-film .choices{margin:16px 0}
+.studio-film button{background:var(--paper);color:var(--fg);border:1px solid var(--rule);border-radius:8px;padding:9px 13px;cursor:pointer}
+.studio-film button[aria-pressed=true]{background:#102638;color:#68f3d5;border-color:#102638}
+.studio-film a{color:var(--accent)}
+.studio-film .choices a{padding:8px 12px}
+.studio-film figcaption{font-size:14px;color:var(--muted);text-align:center}
+
+.board,.clock{background:var(--tint);border-radius:14px;padding:clamp(10px,2vw,24px);text-align:center;--orange:#d66927}
+.choices,.tools-row,.panels{display:flex;gap:8px;justify-content:center;align-items:center}
+.choices{flex-wrap:wrap}
+.board button{border:1px solid var(--rule);background:var(--paper);color:var(--fg);font-size:14px;padding:7px 10px;border-radius:7px;cursor:pointer}
+.board button[aria-pressed=true]{background:#1949b8;color:white}
+.command,.tools-row{font:500 14px var(--mono);margin:16px 0}
+.panels>div{flex:1;min-width:0;background:var(--paper);border-radius:9px;padding:12px 5px;font-size:15px}
+.panels svg{display:block;width:100%;max-width:290px;margin:auto}
+.panels small{color:var(--muted)}
+.tools-row input{flex:1;min-width:0;accent-color:var(--accent)}
+.clock>div{display:grid;grid-template-columns:1.4fr repeat(5,1fr);gap:4px;align-items:center;font:500 13px var(--mono);padding:5px 0}
+.clock span{background:#1949b8;color:white;border-radius:6px;padding:6px 0}
+.clock .between{background:var(--paper);color:var(--accent);border:1px dashed}
+.absent{visibility:hidden}
+li{margin-block:14px;line-height:1.7}ol{padding-left:1.35em}
+@media(max-width:520px){.panels>div{font-size:13px}.board button{font-size:12px;padding:8px}.command{font-size:12px}}
+</style>

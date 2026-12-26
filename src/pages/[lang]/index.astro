@@ -1,196 +1,73 @@
 ---
-import {mediaUrl} from "../../media";
-
-import MotionHero from "../../components/MotionHero.astro";
-import EssayList from "../../components/EssayList.astro";
-
 import Layout from "../../layouts/Layout.astro";
-import { locales, projects, type Lang } from "../../content";
+import BehaviorThesis from "../../components/BehaviorThesis.astro";
+import { locales, type Lang } from "../../content";
+import { mediaUrl } from "../../media";
+import { reports } from "../../reports";
+import "../../styles/lab.css";
 export function getStaticPaths() {
-  return locales.map((lang) => ({ params: { lang } }));
+  return locales.map(lang=>({params:{lang}}));
 }
-const lang = Astro.params.lang as Lang,
-  en = lang === "en";
-const layers = [
-  {title: en?"Motion representation & generation":"动作表示与生成", group:projects.slice(0,2)},
-  {title: en?"Physics-based tracking":"物理跟踪", group:projects.slice(2,3)},
-  {title: en?"Interactive simulation & data production":"交互仿真与数据生产", group:projects.slice(3)},
+const lang=Astro.params.lang as Lang;
+const t=(en:string,zh:string)=>lang==="en"?en:zh;
+const mission=t("The Omni Embodied Generalist AI (OMEGA) Team advances general-purpose embodied intelligence.","OMEGA 团队致力于推进通用具身智能研究。");
+const capabilities=[
+ [t("Interaction","交互"),t("Understand and respond.","理解与回应。"),t("Interpret language, gestures and conversational context. Coordinate speech, gaze and expressive whole-body movement.","结合语言、手势与对话语境理解意图，用协调的语音、视线与全身动作回应。")],
+ [t("Mobility","移动"),t("Move with purpose.","随意图改变路线。"),t("Navigate changing environments, anticipate obstacles and adapt movement to new instructions along the way.","在动态环境中预判障碍，随时根据新的指令与周围环境调整行进路线。")],
+ [t("Manipulation","操作"),t("Act on the world.","与物体互动。"),t("Coordinate the whole body to reach, grasp and carry objects, adjusting to feedback throughout the task.","协调全身完成伸手、抓取和搬运，在执行过程中根据反馈持续调整动作。")]
 ];
 ---
-
-<Layout lang={lang} title={en ? "Research" : "研究"}>
-  <div class="wrap home">
-    <MotionHero lang={lang} />
-    <section id="projects" data-system aria-labelledby="research">
-      <div class="sectionline" id="architecture">
-        <h2 id="research">{en ? "Research projects" : "研究项目"}</h2>
+<Layout lang={lang} title={t("In step with you.","与你同行。")} description={mission}>
+  <div class="lab">
+    <section id="vision">
+      <div class="cinema">
+        <img src={mediaUrl("/behaviorgpt/portrait.webp")} width="1920" height="816" alt="" fetchpriority="high"/>
+        <div class="wrap">
+          <small>01　/　{t("Our Vision","研究愿景")}</small>
+          <h1>{t("In step ","与你")}<br/>{t("with you.","同行。")}</h1>
+          <p>Omni Embodied Generalist AI (OMEGA) Team</p>
+          <a href="#solutions">{t("Discover our research","探索我们的研究")} ↓</a>
+        </div>
       </div>
-      <div class="research-layers plate">
-      {layers.map(({title,group},level)=>(
-        <section class="layer"><header><small>0{level+1}</small><h3>{title}</h3>
-        {level===0 && <p>{en?"Joystick outputs robot motion. SeMoCo human motion passes through retargeting before tracking.":"Joystick 直接输出机器人参考动作。SeMoCo 生成的人体动作经重定向后可供机器人跟踪。"}</p>}
-        {level===1 && <p>{en?"Motion reference + measured body state → joint controls":"参考动作与实时身体状态 → 关节控制"}</p>}
-        {level===2 && <p>{en?"Policy + task → actions, observations and outcomes":"策略与任务 → 动作、观测与任务结果"}</p>}</header>
-        <div class="project-row">{group.map((p) => (
-          <article class="project-shell">
-            <a
-              class={"project " + p.id}
-              href={"/" + lang + "/projects/" + p.id + "/"}
-            >
-              <div class="imagebox">
-                <img
-                  src={mediaUrl("/previews/" + p.id + "-front.webp")}
-                  alt={p.alt[en ? 0 : 1]}
-                  width="700"
-                  height="394"
-                />
-                <video
-                  preload="none"
-                  muted
-                  playsinline
-                  loop
-                  data-src={mediaUrl(
-                    p.id === "joystick"
-                      ? "/joystick/diagonal.mp4"
-                      : "/previews/" + p.id + ".mp4"
-                  )}
-                  aria-hidden="true"
-                ></video>
-              </div>
-              <div class="projecttext">
-                <div class="cardtitle">
-                  <h3>{p.name}</h3>
-                  <span aria-hidden="true">↗</span>
-                </div>
-                <p>{p.description[en ? 0 : 1]}</p>
-              </div>
-            </a>
-            <button
-              class="clip-toggle"
-              type="button"
-              aria-pressed="false"
-              aria-label={
-                en ? "Play " + p.name + " preview" : "播放 " + p.name + " 预览"
-              }
-              data-name={p.name}
-            >
-              <span aria-hidden="true">▶</span>
-            </button>
-          </article>
-        ))}</div></section>))}
+      <div class="wrap split vision-copy">
+        <h2>{mission}</h2>
+        <div>
+          <p>{t("We envision a future where humanoid robots understand our intentions, move naturally through our world and work alongside us. They learn through experience and adapt to unfamiliar environments.","我们希望人形机器人能理解人的意图，自然地在生活空间里行动，与人并肩工作，从经验中学习并适应陌生的环境。")}</p>
+          <p>{t("Our long-term goal is to develop generalist humanoids capable of sustained autonomy in the physical world, from everyday human–robot interaction to coordinated multi-robot collaboration.","我们的长期目标是让通用人形机器人在真实世界中持续自主行动，从日常人机交互走向多机器人协作。")}</p>
+        </div>
       </div>
     </section>
-
-    <section class="homeblog">
-      <div class="sectionline">
-        <h2>{en ? "Research notes" : "研究笔记"}</h2>
-        <a href={"/" + lang + "/blog/"}>{en ? "All articles" : "所有文章"} ↗</a>
+    <section class="wrap block" id="solutions">
+      <small>02　/　{t("Our Solutions","解决方案")}</small>
+      <h2>BehaviorGPT</h2>
+      <p class="subtitle">{t("A Humanoid Behavior Foundation Model","人形机器人行为基础模型")}</p>
+      <div class="split">
+        <h3>{t("Behavior is the language of embodied intelligence.","行为是具身智能的语言。")}</h3>
+        <div>
+          <p>{t("We listen while moving, anticipate what comes next and adjust our actions as the world around us changes. At the heart of BehaviorGPT is a simple idea: human behavior should be modeled as a whole.","我们一边走路一边倾听，预判接下来会发生什么，随环境变化调整行动。BehaviorGPT 的核心理念是将人类行为作为一个整体来建模。")}</p>
+          <p>{t("BehaviorGPT brings together first-person vision, speech and dialogue history to jointly model what to say and how to act. A shared representation connects interaction, mobility and manipulation, coordinating speech and whole-body motion in meaning and rhythm.","BehaviorGPT 融合第一视角视觉、语音和对话历史，联合建模说什么与如何行动。交互、移动和操作共享同一套行为表征，让语音与全身动作在含义和节奏上相互配合。")}</p>
+        </div>
       </div>
-      <EssayList lang={lang} />
+      <BehaviorThesis lang={lang}/>
+      <div class="capabilities">
+        {capabilities.map(([title,lead,body])=><div><h3>{title}</h3><strong>{lead}</strong><p>{body}</p></div>)}
+      </div>
+      <a class="action" href="#reports">{t("Explore technical reports","探索技术报告")} ↓</a>
+    </section>
+    <section class="wrap block" id="reports">
+      <small>03　/　{t("Reports","技术报告")}</small>
+      <h2>{t("Inside BehaviorGPT","深入了解 BehaviorGPT")}</h2>
+      <p class="summary">{t("Building a humanoid behavior foundation model brings together questions in multimodal reasoning, generative modeling, physical control and learning through interaction. In seven reports, we share our methods, experiments and open-source systems.","人形机器人行为基础模型的研究跨越多模态推理、生成建模、物理控制与交互学习。我们通过七篇报告分享研究方法、实验与开源系统。")}</p>
+      {reports(lang).map(r=><article class="report">
+        <a href={r.url} tabindex="-1" aria-hidden="true"><img loading="lazy" width="700" height="394" src={mediaUrl(r.image)} alt=""/></a>
+        <div>
+          <small>{t("Report","报告")} {r.number}　/　{r.area}</small>
+          <h3><a href={r.url}>{r.title}</a></h3>
+          <strong>{r.subtitle}</strong>
+          <p>{r.intro}</p>
+          <div class="resources"><a href={r.url}>{t("Read report","阅读报告")} →</a>{r.links.map(([label,url])=><a href={url}>{label} ↗</a>)}</div>
+        </div>
+      </article>)}
     </section>
   </div>
 </Layout>
-
-<script>
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-  const english = document.documentElement.lang === "en";
-  const stops = new Set<() => void>();
-  for (const shell of document.querySelectorAll<HTMLElement>(
-    ".project-shell",
-  )) {
-    const video = shell.querySelector("video")!,
-      toggle = shell.querySelector<HTMLButtonElement>(".clip-toggle")!;
-    let pinned = false,
-      revision = 0;
-    function state(playing: boolean) {
-      video.classList.toggle("active", playing);
-      toggle.setAttribute("aria-pressed", String(playing));
-      toggle.setAttribute(
-        "aria-label",
-        english
-          ? (playing ? "Pause " : "Play ") + toggle.dataset.name + " preview"
-          : (playing ? "暂停 " : "播放 ") + toggle.dataset.name + " 预览",
-      );
-      toggle.querySelector("span")!.textContent = playing ? "Ⅱ" : "▶";
-    }
-    function stop() {
-      revision++;
-      pinned = false;
-      video.pause();
-      state(false);
-    }
-    stops.add(stop);
-    async function start() {
-      for (const other of stops) if (other !== stop) other();
-      const token = ++revision;
-      if (!video.src) video.src = matchMedia("(max-width: 720px)").matches ? video.dataset.src!.replace(".mp4","-720.mp4") : video.dataset.src!;
-      try {
-        await video.play();
-        if (token === revision) state(true);
-      } catch {
-        if (token === revision) stop();
-      }
-    }
-    toggle.onclick = () => {
-      if (!video.paused) {
-        stop();
-        return;
-      }
-      pinned = true;
-      void start();
-    };
-    shell.onpointerenter = (e) => {
-      if (e.pointerType === "mouse" && !reduce.matches) void start();
-    };
-    shell.onpointerleave = () => {
-      if (!pinned) stop();
-    };
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) stop();
-    });
-    reduce.addEventListener("change", () => {
-      if (reduce.matches) stop();
-    });
-  }
-</script>
-<style>
-.research-layers{background:var(--bg);border-bottom:1px solid var(--rule)}
-.layer{display:grid;grid-template-columns:minmax(160px,1fr) 3fr;gap:clamp(16px,3vw,52px);border-top:1px solid var(--rule);padding:24px 0}
-.layer header{position:relative;padding-left:18px}.layer header:before{content:"";position:absolute;left:0;top:.4rem;width:6px;height:6px;border-radius:50%;background:var(--accent)}
-@media(min-width:721px){.layer:not(:last-child) header:after{content:"";position:absolute;top:1.3rem;bottom:-42px;left:2px;border-left:1px solid var(--rule)}}
-.layer header small{font:500 .8rem var(--mono);color:var(--accent)}
-.layer header h3{margin:.45em 0;font-size:clamp(1.2rem,2vw,1.8rem);line-height:1.2}
-.layer header p{color:var(--muted);font-size:.92rem;line-height:1.6}
-.project-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-@media(min-width:721px){.project-row .project-shell:only-child{grid-column:span 2}.project-row .project-shell:only-child .project{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:20px}.project-row .project-shell:only-child .clip-toggle{right:calc(50% + 22px)}}
-@media(max-width:720px){.layer,.project-row{grid-template-columns:1fr}.layer{padding:20px 0}.layer header p{max-width:46ch}}
-
-  .project-shell {
-    position: relative;
-    min-width: 0;
-  }
-  .project-shell .project {
-    height: 100%;
-  }
-  .clip-toggle {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 44px;
-    height: 44px;
-    border: 1px solid #ffffff6b;
-    background: #192a46dc;
-    color: #fff;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    font-size: 13px;
-    cursor: pointer;
-  }
-  .clip-toggle:hover {
-    background: #1d3976;
-  }
-  .clip-toggle span {
-    line-height: 1;
-  }
-</style>

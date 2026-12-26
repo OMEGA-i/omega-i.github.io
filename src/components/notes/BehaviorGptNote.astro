@@ -1,0 +1,28 @@
+---
+import type { Lang } from "../../content";
+const { lang } = Astro.props as { lang: Lang };
+const t = (en: string, zh: string) => lang === "en" ? en : zh;
+---
+<section>
+  <h2>{t("“Wait. Leave it by the sofa instead.”", "“等等，改放到沙发旁边吧。”")}</h2>
+  <p>{t(
+    "In our concept film, a humanoid is already walking toward you with a blue book in both hands when you change your mind. You never say which book you mean a second time. You never ask the humanoid to keep holding it.",
+    "在概念短片里，人形机器人正双手捧着一本蓝色的书向你走来。你临时改了主意。你没有再说一遍是哪本书，也没有特意嘱咐它继续拿稳。"
+  )}</p>
+  <p>{t(
+    "What should change, and what should carry over? The destination changes. The grip stays steady. As the humanoid says “By the sofa. Got it,” its first step toward the sofa is already part of the answer.",
+    "这句话改变了什么？又有哪些动作应该延续？目的地变了，手里的书仍要拿稳。机器人说着“放在沙发旁，明白了”，转向沙发的第一步也是它回答的一部分。"
+  )}</p>
+</section>
+<section>
+  <h2>{t("Modeling behavior as a whole", "把行为作为一个整体来建模")}</h2>
+  <p>{t(
+    "That first step captures the idea behind BehaviorGPT. What we say gives meaning to how we move, and how we move tells others what we understood. Both unfold over time, often while the other person is still speaking.",
+    "这一步体现了 BehaviorGPT 的建模理念。话语让动作有了含义，动作也让对方看出我们理解了什么。两者在时间上交织，常常在对方还没说完时就已经开始。"
+  )}</p>
+  <p>{t(
+    "We want a humanoid behavior foundation model to carry a shared understanding of the task across conversation, movement and object manipulation. As new information arrives, the model can revise one part of an ongoing behavior while preserving the rest.",
+    "我们希望人形机器人行为基础模型在对话、移动和操作物体时，始终对当前任务保持一致的理解。新的信息到来时，模型可以调整正在进行的行为中需要改变的部分，同时延续其余动作。"
+  )}</p>
+</section>
+<p><a href={`/${lang}/#behaviorgpt`}>{t("Watch the 42-second concept film", "观看 42 秒概念短片")} ↗</a></p>

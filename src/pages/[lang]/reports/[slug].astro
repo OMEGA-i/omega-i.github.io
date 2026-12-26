@@ -1,0 +1,43 @@
+---
+import JoystickReport from "../../../components/notes/JoystickReport.astro";
+import Generators from "../../../components/notes/Generators.astro";
+import OmniThinker from "../../../components/notes/OmniThinker.astro";
+import Layout from "../../../layouts/Layout.astro";
+import {locales, type Lang} from "../../../content";
+import {reports} from "../../../reports";
+import {mediaUrl} from "../../../media";
+export function getStaticPaths(){
+  return locales.flatMap(lang=>reports(lang).filter(r=>r.url.includes("/reports/")).map(r=>({params:{lang,slug:r.slug}})));
+}
+const lang=Astro.params.lang as Lang;
+const t=(en:string,zh:string)=>lang==="en"?en:zh;
+const r=reports(lang).find(r=>r.slug===Astro.params.slug)!;
+const thinker = r.slug==="omni-thinker";
+const generators = r.slug==="multimodal-parallel-generators";
+const joystick = r.slug==="joystick";
+const sections = thinker || generators || joystick ? [] : [
+ [t("One gesture, different bodies","同一个动作，不同的身体"),
+ t("Copying joint angles between bodies with different limb lengths can move a hand away from its target or push a foot below the floor. Motion retargeting adapts a reference to a particular skeleton. We retargeted movements to G1 and A3 and validated motion on G1 hardware.","把关节角直接复制到肢体长度不同的机器人上，可能让手偏离目标，或让脚穿过地面。动作重定向根据骨架调整参考。我们完成了 G1 和 A3 的动作重定向，并在 G1 真机验证动作。")],
+ [t("Tracking under gravity","重力下的跟踪"),
+ t("The retargeted sequence describes desired poses. SuperMimicKit trains a policy in physics simulation to follow that sequence using feedback from the body. At 50 Hz, the tracker can respond to differences between the desired and measured motion between successive 25 Hz Joystick references.","重定向序列描述期望姿态。SuperMimicKit 在物理仿真中训练策略，根据机身反馈跟踪序列。跟踪器以 50 Hz 工作，可以在 Joystick 相邻的 25 Hz 参考帧之间，依据实际与期望动作的偏差调整控制。")],
+ [t("Where does an error begin?","偏差从哪里开始？"),
+ t("Watch a turn in the interactive demo. Compare the intended posture with the simulated body as weight transfers between feet. A deviation already present in the reference points to generation or retargeting. One that appears after contact calls for a closer look at tracking and balance.","在交互演示中观察一次转身。双脚间转移重心时，对比期望姿态与模拟机身。参考动作已有的偏差要回查生成和重定向，接触地面后才出现的偏差则要检查跟踪与平衡。")]
+];
+---
+<Layout lang={lang} title={r.title} description={r.intro}>
+  <article class="wrap detail">
+    <div class="breadcrumb"><a href={`/${lang}/#reports`}>{t("Reports","技术报告")}</a> / {r.number} · {r.area}</div>
+    <h1>{r.title}</h1>
+    <p class="deck">{r.subtitle}</p>
+    {joystick && <JoystickReport lang={lang}/>}
+    <div class="articlebody">
+      {thinker ? <OmniThinker lang={lang}/> : generators ? <Generators lang={lang}/> : !joystick && <img src={mediaUrl(r.image)} alt={r.title}/>}
+      {sections.map(([title,body])=><section><h2>{title}</h2><p>{body}</p></section>)}
+      <div class="links">{r.links.map(([label,url])=><a href={url}>{label} ↗</a>)}</div>
+    </div>
+  </article>
+</Layout>
+<style>
+.articlebody img {width:100%;border-radius:10px}
+.links {display:flex;flex-wrap:wrap;gap:20px;margin-block:36px}
+</style>

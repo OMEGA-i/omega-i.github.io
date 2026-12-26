@@ -106,6 +106,8 @@ nav {
   font-size: 22px;
   font-weight: 750;
   letter-spacing: -1.4px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .tools {
   margin-left: auto;
@@ -117,6 +119,7 @@ nav {
 .top nav a,
 .tools a {
   font-size: 14px;
+  white-space: nowrap;
 }
 .top nav .current {
   color: var(--accent);
@@ -522,17 +525,35 @@ nav {
 
 /* Research gallery and journal */
 :root {
-  --bg:#fff; --paper:#fff; --fg:#16273c; --muted:#4e6178;
-  --accent:#174dd1; --signal:#c43e30; --tint:#eef3ff; --rule:#d6dfed;
+  --bg: #f8f9fc;
+  --paper: #ffffff;
+  --fg: #142235;
+  --muted: #44556b;
+  --accent: #1444c0;
+  --signal: #c43e30;
+  --tint: #edf2ff;
+  --rule: #d3dce9;
 }
 :root[data-theme="dark"] {
-  --bg:#191a1d; --paper:#222428; --fg:#f1f1ef; --muted:#bbc0c7;
-  --accent:#91b1ff; --signal:#ff9988; --tint:#2b2d32; --rule:#414348;
+  --bg: #0f141d;
+  --paper: #161d29;
+  --fg: #f1f4fa;
+  --muted: #bcc7d8;
+  --accent: #8eb4ff;
+  --signal: #ff9988;
+  --tint: #1d2638;
+  --rule: #2f3b52;
 }
-@media(prefers-color-scheme:dark) {
+@media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg:#191a1d; --paper:#222428; --fg:#f1f1ef; --muted:#bbc0c7;
-    --accent:#91b1ff; --signal:#ff9988; --tint:#2b2d32; --rule:#414348;
+    --bg: #0f141d;
+    --paper: #161d29;
+    --fg: #f1f4fa;
+    --muted: #bcc7d8;
+    --accent: #8eb4ff;
+    --signal: #ff9988;
+    --tint: #1d2638;
+    --rule: #2f3b52;
   }
 }
 .brand img { object-fit:contain; border-radius:50%; }
@@ -551,6 +572,11 @@ nav {
 .sectionline {
   border: 0;
   padding: 0 0 21px;
+  gap: 12px;
+}
+.sectionline > a {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .sectionline h2 {
   font-size: clamp(25px, 2.7vw, 40px);
@@ -694,6 +720,36 @@ nav {
 .project-shell .project:hover .cardtitle > span { background:var(--fg); color:var(--bg); }
 .top nav a { position:relative; display:grid; align-items:center; min-height:44px; }
 .top nav .current::after { content:""; position:absolute; bottom:4px; left:0; right:0; height:2px; background:currentColor; }
+@media (max-width: 720px) {
+  .top {
+    height: auto;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    row-gap: 6px;
+    gap: 10px;
+  }
+  .github {
+    display: none;
+  }
+  .tools {
+    gap: 10px;
+  }
+  .locale {
+    padding-left: 0;
+    border: 0;
+  }
+  .top nav {
+    order: 3;
+    width: 100%;
+    gap: 18px;
+    border-top: 1px solid var(--rule);
+    overflow-x: auto;
+  }
+  .top nav a {
+    min-height: 40px;
+    font-size: 13px;
+  }
+}
 .detail .project-intro { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); align-items:end; gap:4%; padding:7px 0 24px; }
 .project-intro h1 { font-size:clamp(38px,5.3vw,84px); line-height:1; letter-spacing:-.065em; font-weight:575; }
 .detail .project-intro .deck { font-size:clamp(16px,1.35vw,21px); line-height:1.6; margin:0; max-width:45ch; color:var(--muted); }

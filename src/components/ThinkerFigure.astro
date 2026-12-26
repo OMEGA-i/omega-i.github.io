@@ -1,0 +1,115 @@
+---
+import type { Lang } from "../content";
+const {lang,kind}=Astro.props as {lang:Lang,kind:"loop"|"gate"|"draft"|"verify"};
+const t=(en:string,zh:string)=>lang==="en"?en:zh;
+const labels={
+ loop:t("Shared weights, distinct memory","共享权重，分轮记忆"),
+ gate:t("Inside a repeated layer","循环层内部"),
+ draft:t("From three depths to one proposal","三层特征，一次提议"),
+ verify:t("Which words survive verification?","哪些词能通过验证？")
+};
+
+---
+<figure class="scheme" data-scheme={kind}>
+  <div class="panel" data-lang={lang}>
+    <div class="bar"><b>{["loop","draft"].includes(kind)?"01":"02"} / {labels[kind]}</b>
+      {kind==="loop" && <div class="choices">{[1,2,3].map(n=><button type="button" data-count={n} aria-pressed={n===2}>{n} {t(n===1?"pass":"passes","轮")}</button>)}</div>}
+      {kind==="verify" && <div class="choices">{[t("Match","匹配"),t("Correction","纠正")].map((l,i)=><button type="button" data-count={i} aria-pressed={i===1}>{l}</button>)}</div>}
+    </div>
+    <div class="stage">
+    {kind==="loop" && <div class="diagram">
+      <div class="box">{t("Early layers → saved input x","前段网络 → 保存输入 x")}</div>
+      {[1,2,3].map(n=><div data-pass={n} hidden={n===3}>
+        <div class="arrow">{n===1?"↓ x":t("↓ x + gated message from pass ","↓ x 与门控读入的上一轮输出 · P")+(n-1)}</div>
+        <div class="lane"><span>P{n}</span><strong>{t("Shared block","共享层组")} θ</strong><code>KV {n}</code></div>
+      </div>)}
+      <div class="arrow">↓</div><div class="box">{t("Final layers → next token distribution","后段网络 → 下一词元的概率分布")}</div>
+    </div>}
+    {kind==="gate" && <div class="diagram">
+      <div class="pair"><div class="box">{t("Current state","当前状态")} h</div><div class="box">{t("Previous pass output","上一轮最终输出")} m</div></div>
+      <div class="arrow">↓　{t("Normalize and concatenate","归一化并拼接")}　↓</div>
+      <div class="core">{t("Low-rank projection","低秩投影")}</div>
+      <div class="arrow">↙　　　　　　　↘</div>
+      <div class="pair"><code>1 − tanh(k)</code><code>tanh(g)</code></div>
+      <div class="arrow">↓　{t("Scale each channel","按通道加权")}　↓</div>
+      <div class="box">h′ = h ⊙ (1 − tanh(k)) + m ⊙ tanh(g)</div>
+    </div>}
+    {kind==="draft" && <div class="diagram">
+      <div class="pair">{[t("Lower","浅层"),t("Middle","中层"),t("Upper","深层")].map(l=><div class="box">{l}</div>)}</div>
+      <div class="arrow">↘　　 ↓　　 ↙</div>
+      <div class="core">{t("Concatenate · project 3d → d","拼接与投影 3d → d")}</div>
+      <div class="arrow">↓</div>
+      <div class="pair"><div class="box">{t("Fused features","融合特征")}</div><div class="box">{t("Token embedding","词元嵌入")}</div></div>
+      <div class="arrow">↓　{t("Project 2d → d","投影 2d → d")}</div>
+      <div class="core">{t("Draft decoder → LM head → candidate","草稿解码器 → 语言模型头 → 候选词元")}</div>
+      <div class="arrow">↺ {t("Reuse the draft state for the next proposal","下一步提议复用草稿隐状态")}</div>
+    </div>}
+    {kind==="verify" && <div aria-live="polite">
+      {[false,true].map((miss,i)=><div class="diagram" data-case={i} hidden={!miss}>
+        <div class="arrow">{t("Draft · proposed continuation","草稿 · 候选续写")}</div>
+        <div class="tokens"><span>By</span><span>the</span><span class:list={{miss}}>{miss?"table":"sofa"}</span><span class:list={{muted:miss}}>.</span></div>
+        <div class="arrow">↓　{t("Target · greedy verification","目标模型 · 贪心验证")}</div>
+        <div class="tokens"><strong>By</strong><strong>the</strong><strong>sofa</strong>{!miss && <strong>.</strong>}</div>
+        <p>{miss?t("The target selects “sofa”. Discard the remaining draft and resume from the corrected prefix.","目标模型选择 sofa，丢弃后续草稿，从修正后的前缀继续。"):t("All four candidates agree. The target can also supply the next token.","四个候选全部匹配，目标模型还可给出下一个词元。")}</p>
+      </div>)}
+    </div>}
+    <svg class="signals" aria-hidden="true"></svg>
+    </div>
+    <div class="transport" hidden>
+      <button type="button" data-play>{t("Pause","暂停")}</button>
+      <input type="range" min="0" max="1000" step="1" value="0" aria-label={t("Animation position","动画进度")}/>
+      <button type="button" data-step>{t("Step","单步")} →</button>
+    </div>
+    <div class="readout" data-label></div>
+  </div>
+  <figcaption>{{
+    loop:t("Dashed lines carry x into later passes. Solid lines carry the previous result. Each pass shares θ and keeps its own attention cache.","虚线把原始输入 x 送至后续各轮，实线传递计算结果。每轮复用权重 θ，分别保存注意力缓存。"),
+    gate:t("Both output projections start at zero. Initially the gate passes h through unchanged. The symbol ⊙ means elementwise multiplication.","两路输出投影以零初始化，起初门控原样传递 h。⊙ 表示逐元素相乘。"),
+    draft:t("EAGLE-3 feature fusion, redrawn from §3.1 of the paper. Here d is the target hidden width.","依据 EAGLE-3 论文第 3.1 节重绘。d 为目标模型的隐藏维度。"),
+    verify:t("Illustrative single path with word-sized units. Actual token boundaries depend on the tokenizer.","单路径示意，按单词展示。实际词元边界取决于分词器。")
+  }[kind]}</figcaption>
+</figure>
+<script>
+  import "../thinkerMotion";
+</script>
+<style>
+.panel{padding:clamp(14px,3vw,28px);background:var(--tint);border:1px solid var(--rule);border-radius:16px;font-size:15px}
+.bar,.choices,.lane,.pair,.tokens{display:flex;align-items:center;gap:8px}
+.bar{justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+.bar b{color:var(--accent);font:600 14px var(--mono)}
+.choices button,.box,.tokens span,.tokens strong,.pair code{border:1px solid var(--rule);border-radius:8px;background:var(--paper);color:var(--fg);padding:9px 12px}
+.choices button{font-size:13px;cursor:pointer}
+.choices button[aria-pressed=true],.tokens strong,.core,.lane{background:#1949b8;color:white;border-color:#1949b8}
+.diagram{max-width:560px;margin:auto;text-align:center}
+.diagram [hidden],.diagram[hidden]{display:none}
+.lane,.core{border-radius:8px;padding:11px 15px}
+.lane{justify-content:space-between}
+.lane code{border:1px solid #ffffff88;padding:2px 6px;border-radius:5px}
+.arrow{color:var(--muted);padding:8px 0;font-size:14px}
+.pair>*{flex:1;padding-inline:5px;align-self:stretch}
+.tokens{justify-content:center;flex-wrap:wrap}
+.tokens .miss{color:#942c12;background:#ffeadc;border-color:#ce765f}
+.muted{opacity:.55;text-decoration:line-through}
+.scheme .diagram p{font-size:15px;margin-bottom:0}
+@media(max-width:520px){.panel{font-size:13px}.arrow{font-size:12px}.tokens span,.tokens strong{padding:8px}.lane{padding:10px}}
+
+.stage{position:relative}
+.signals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;color:var(--accent)}
+.transport:not([hidden]){display:flex;align-items:center;gap:12px;border-top:1px solid var(--rule);padding-top:16px;margin-top:22px}
+.transport input{min-width:0;flex:1;accent-color:var(--accent);cursor:pointer}
+.transport button{background:var(--paper);border:1px solid var(--rule);padding:8px 10px;border-radius:7px;color:var(--fg);min-width:64px;font-size:13px;cursor:pointer}
+.transport button:hover{border-color:var(--accent)}
+.readout:not(:empty){font:500 13px/1.5 var(--mono);color:var(--accent);min-height:3em;margin-top:12px}
+.stage :global(.lit){outline:2px solid var(--accent);outline-offset:3px;box-shadow:0 0 18px #3472ff30}
+.stage :global(.pending){opacity:.52}
+.stage :global(.concealed){visibility:hidden}
+.stage :global(.unverified){color:var(--fg);background:var(--paper);border-color:var(--rule);opacity:1;text-decoration:none}
+.stage :global(.rejected){text-decoration:line-through 2px}
+.stage :global(.confirmed){outline:2px solid #15836f;outline-offset:2px}
+.stage :global(.stored){background:#fff;color:#1949b8}
+.panel:has(.transport:not([hidden])) .arrow{visibility:hidden}
+.panel:has(.transport:not([hidden])) [data-case] .arrow:first-child,.panel:has(.transport:not([hidden])) .diagram>.arrow:last-child{visibility:visible}
+.panel:has(.transport:not([hidden])) [data-case] .arrow:nth-child(3){font-size:0;height:48px}
+.panel:has(.transport:not([hidden])) .diagram>.arrow:not(:last-child){height:44px;overflow:hidden}
+[data-scheme="loop"] .diagram{padding-inline:14px}
+</style>

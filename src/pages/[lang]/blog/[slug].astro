@@ -1,8 +1,11 @@
 ---
+import Architecture from "../../../components/Architecture.astro";
 import Layout from "../../../layouts/Layout.astro";
+import { mediaUrl } from "../../../media";
 import { locales, type Lang } from "../../../content";
 import { notes, legacyNotes } from "../../../notes";
 import Packet from "../../../components/notes/Packet.astro";
+import BehaviorGptNote from "../../../components/notes/BehaviorGptNote.astro";
 
 import run from "../../../../public/inspection/record.json";
 export function getStaticPaths() {
@@ -17,14 +20,26 @@ const depart=Math.round(eventTime("inbound")*run.videoHz);
 const yawStart=run.heading[depart];
 const turning=run.heading.findIndex((angle,i)=>i>=depart && Math.abs(angle-yawStart)>10)/run.videoHz;
 const sim=slug==="simulation-data";
+const behavior=slug==="behaviorgpt";
+const codec=slug==="codec-and-generation";
+const coverSrc=codec?"https://omega-i.github.io/SeMoCo-Page/assets/figures/overview.png":mediaUrl(note.cover);
+const mobileSrc=sim?mediaUrl("/research/simulation-mobile.webp"):undefined;
+const coverAlt=behavior
+  ?(en?"A humanoid carrying a blue book toward the sofa":"人形机器人手捧蓝色的书走向沙发")
+  :sim?(en?"Two camera views of one G1 physics run":"同一次 G1 物理运行的两个机位")
+  :(en?"SeMoCo semantic and kinematic branches and motion decoder":"SeMoCo 的语义分支、运动学分支与动作解码器");
+const coverCaption=behavior
+  ?(en?"The humanoid changes course in the BehaviorGPT concept film.":"概念短片中，人形机器人在送书途中改变方向。")
+  :sim?(en?"Synchronized observations from a single G1 physics run.":"同一段 G1 物理运行的同步观测。")
+  :(en?"SeMoCo architecture · Full resolution":"SeMoCo 模型架构 · 查看原图");
 ---
 <Layout lang={lang} title={note.title[i]} description={note.summary[i]}>
 <article class="wrap detail essay">
-  <div class="breadcrumb"><a href={`/${lang}/blog/`}>Blog</a> / {note.project}</div>
+  <div class="breadcrumb"><a href={`/${lang}/#reports`}>{en?"Reports":"技术报告"}</a> / {slug==="codec-and-generation"?"04 · SeMoCo":note.project}</div>
   <h1>{note.title[i]}</h1><p class="deck">{note.summary[i]}</p>
-  <figure class="cover"><picture><source media="(max-width:600px)" srcset={sim?"/research/simulation-mobile.webp":"/research/codec-mobile.webp"}/><img src={note.cover} width="1080" height="500" alt={sim?(en?"Two camera views of one G1 physics run":"同一次 G1 物理运行的两个机位"):(en?"Three moments from the generated dance":"舞蹈动作的三个时刻")}/></picture>
-  <figcaption>{sim?(en?"Synchronized observations from a single G1 physics run.":"同一段 G1 物理运行的同步观测。"):(en?"G1 replays three moments from a text-generated dance.":"旧版模型从文字生成舞步，画面截取了 G1 回放中的三个时刻。")}</figcaption></figure>
-  <div class="articlebody">{sim ? <>
+  <figure class="cover">{codec ? <a href={coverSrc} target="_blank" rel="noopener"><img src={coverSrc} alt={coverAlt} style="background:white"/></a> : <picture>{sim && <source media="(max-width:600px)" srcset={mobileSrc} />}<img src={coverSrc} width="1080" height="500" alt={coverAlt} /></picture>}
+  <figcaption>{codec ? <a href={coverSrc}>{coverCaption} ↗</a> : coverCaption}{codec && <a href="https://omega-i.github.io/SeMoCo-Page/#method"> · {en?"Project page":"项目主页"} ↗</a>}</figcaption></figure>
+  <div class="articlebody">{behavior && <BehaviorGptNote lang={lang} />}{sim && <div>
     <h2>{en?"What experience does a robot need?":"机器人需要什么样的经验？"}</h2>
     <p>{en?"A motion capture records how a person moved. To learn to act, a robot also needs to know what it could observe before it moved and what changed as a result. Taking a step brings new objects into view. Turning too late leaves less room for the next step. Those consequences become the inputs to the next decision. A useful interaction record preserves that sequence.":"一段动捕可以告诉我们，人迈出一步时，脚、膝和骨盆如何配合。要让机器人学会自己行动，还要知道它迈步前能看到什么，这一步又改变了什么。向前走，原先被遮住的物体可能进入视野；转身晚了半步，留给下一步的空间就变小了。上一个动作的结果，成了下一次决策的条件。这段连续的经历，正是我们想采集的具身交互数据。"}</p>
     <p>{en?"On hardware, moving an obstacle, restoring the starting pose and repeating a command takes work on every trial. In simulation we can specify those conditions and save the state of the world as the robot acts. We can repeat a task with a different obstacle position and ask where the trajectories first diverge. We can also separate what the robot could see from what the simulator knows, so a later evaluator can use ground truth without giving the policy information it could never observe.":"用真机研究“障碍物挪近一点会怎样”，每次都要布置现场、恢复起始姿态、重新采集。仿真让我们可以设定这些条件，在机器人行动时同步保存场景状态。这样就有机会追问，两趟执行究竟从哪里开始分岔？采集时还可以区分机器人相机当时看得见什么，以及仿真器掌握哪些完整状态：前者可以作为策略的输入，后者留给研究者解释结果。"}</p>
@@ -43,7 +58,8 @@ const sim=slug==="simulation-data";
     ].map(([sec,title,body])=><a href={`/${lang}/projects/playground/?view=ego&t=${sec}#scene`}><small>{sec} s ↗</small><strong>{title}</strong><span>{body}</span></a>)}</figure>
     <p>{en?`At inventory, the task requires four continuous seconds within 0.55 m of the station at a measured speed of at most 0.28 m/s. G1 meets that condition at ${eventTime("inventory")} s and finishes its return at ${run.duration} s. If we kept only the final success label, we would lose the distinction between seeing the station, reaching it and staying there long enough. The simulation record lets us recover all three from the same journey.`:`到了库存区，“检查完成”也有具体含义：G1 须在站点半径 0.55 米内，以不超过 0.28 米/秒的实测地速连续停留 4 秒。它在 ${eventTime("inventory")} 秒满足条件，于 ${run.duration} 秒完成返航。如果只保存最后一个“成功”标签，就会丢掉看见库位、走到库位、停够时间之间的区别。保留这一趟的交互记录，我们才能分别回答这三个问题。`}</p>
     <p><a href={`/${lang}/projects/playground/#scene`}>{en?"Watch the full inspection":"查看完整巡检与同步地图"} →</a></p></section>
-  </> : <section id="depth"><Packet lang={lang}/></section>}</div>
+  </div>}{!behavior && !sim && <section id="depth"><Packet lang={lang}/></section>}</div>
+  {behavior && <Architecture lang={lang} />}
 </article>
 </Layout>
 <style>

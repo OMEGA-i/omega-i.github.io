@@ -1,21 +1,62 @@
 ---
 const en = Astro.props.lang === "en";
 const t=(a:string,b:string)=>en?a:b;
+const site="https://omega-i.github.io/SeMoCo-Page/";
+const parts=en?["Root","Torso","Left arm","Right arm","Left leg","Right leg"]:["根节点","躯干","左臂","右臂","左腿","右腿"];
+const stages=en?["Predict semantic tokens in time order","Generate six body-part features together","Decode both streams into whole-body motion"]:["沿时间轴逐个预测语义词元","联合生成六个身体部位的运动特征","融合两路表征，解码为全身动作"];
 ---
-<h2>{t("How many dances fit one sentence?", "一句话可以跳出多少支舞？")}</h2>
-<p>{t("Ask two dancers to step sideways and turn with their arms out. Both can follow the instruction while planting different feet, opening their arms at different times and finishing at different angles. A recording settles every one of those choices. The sentence settles only a few. That gap matters when we turn motion into tokens: the decoder sees a particular performance, while a text-conditioned generator has to learn the space of possible performances.", "请两个人各跳一遍“侧步，张开双臂转身”。一个人可能先迈右脚，借着摆臂转过去；另一个人会先把重心压低，脚跟转开后才舒展肩膀。两个人都读懂了这句话。动捕记下的是其中一次表演，每一帧都有确定的答案。文字给出的答案却有很多种。把动作压成离散 token 时，哪些选择值得留给生成器？")}</p>
-<h2>{t("One packet carries intent and detail", "同一个动作包里装什么？")}</h2>
-<p>{t("In the published SeMoCo architecture a short interval of motion becomes one packet. Its first discrete code is trained to agree with a semantic teacher. The remaining codes describe kinematic detail. A decoder uses both to recover the motion. The teacher supplies a learning signal during training. Individual code IDs have no assigned human-readable label.", "公开论文中的 SeMoCo 把一小段时间内的身体运动压成一个包。包头是一个离散的语义码，训练时用教师模型的表示来约束它；后面的运动学码逐级补充细节，解码器再从两部分恢复动作。这里的“语义”指训练信号。研究者并没有给某个编号起名叫“转身”，也不能看一眼编号就读出舞步。")}</p>
-<p>{t("For the dance, the distinction is easy to feel: the turn can still read as a turn when the dancer opens an elbow a moment later. The encoder has to preserve enough geometry to recover that elbow path while organizing packets so a generator can learn which movements plausibly follow a side step.", "可以用手肘来理解这个取舍。舞者晚半拍打开手肘，我们大多仍能认出转身；可要还原这一次表演，晚半拍就很重要。一个好的动作包既要给解码器留下这条手肘轨迹，也要让生成器有机会学到侧步之后哪些动作接得上。")}</p>
-<h2>{t("Two predictions at different scales", "接下来跳什么，这一拍怎么跳？")}</h2>
-<p>{t("The temporal Transformer reads earlier packets and predicts the next semantic code. A smaller depth decoder takes that temporal state and code, then predicts the kinematic codes in order within the packet. Sampling advances one packet and repeats. In the paper’s 50 Hz configuration one packet covers four frames, so the temporal model advances 12.5 times a second. The depth decoder can resolve detail within each interval without adding more steps to the temporal sequence.", "时间轴上的 Transformer 读取此前的动作包，预测下一包的语义码。较小的深度解码器拿到这一刻的上下文和语义码，依次生成包内的运动学码，然后模型再向前走一包。论文中的 50 Hz 配置每四帧打一个包，时间模型每秒推进 12.5 次。细节可以在同一个时间位置逐层补上，不必把每一个码都当成新的一拍。")}</p>
-<h2>{t("What changes when language shapes the representation?","引入语言监督后，哪些指标发生了变化？")}</h2>
-<p>{t("Table 5 of the public SeMoCo paper compares two split-branch tokenizers paired with the same 150M Flan-T5 generator. Enabling semantic supervision changes how well generated motions match the text, as well as how closely a reconstructed skeleton follows the recording.","SeMoCo 公开论文的表 5 中，有两组配置都使用分支式 tokenizer，配合同样的 150M Flan-T5 生成器。加入语义监督后，生成动作和文本的匹配度发生变化，重建骨架与原始记录的距离也随之改变。")}</p>
-<p>{t("Read the three columns as different questions. FID measures the distance between generated and recorded motion distributions in the evaluator’s embedding space. R@1 asks how often a caption retrieves its paired motion first among the candidates. MPJPE compares corresponding joints after encoding and decoding an actual recording. Only the last measure asks for exactly the same performance back.", "表里的三个数各有一个观察对象。FID 比较生成动作与真实动作在评估器特征空间中的分布；R@1 看一条文字能否从候选动作中把配对的那一条排在首位；MPJPE 则把同一段动捕送去编码、解码，再逐关节测量与原始姿态相差多少毫米。只有最后一项要求找回同一次表演。")}</p>
-<table><thead><tr><th>{t("Semantic supervision","语义监督")}</th><th>FID ↓</th><th>R@1 ↑</th><th>MPJPE-77 ↓</th></tr></thead><tbody><tr><th>{t("Off","关闭")}</th><td>0.226</td><td>0.319</td><td>13.70 mm</td></tr><tr><th>{t("On","开启")}</th><td>0.186</td><td>0.484</td><td>15.93 mm</td></tr></tbody></table>
-<p>{t("For these two configurations the additional 2.23 mm of average joint error accompanies better generation FID and higher top-one text retrieval. Selecting solely by reconstruction would pick the other model. For a text-driven application, evaluate the representation with its generator attached; for motion archival, measure what survives decoding.","在这两组配置中，平均关节误差增加了 2.23 毫米，同时生成 FID 降低，文本检索首位命中率上升。如果只按重建误差选模型，选择会恰好相反。给文字生成动作时，应把表示和下游生成器一起评估；要存档某位表演者的动作，则应检查解码后保住了哪些细节。")}</p>
-<h2>{t("Would the same supervision help any tokenizer?", "语义监督放在哪里都有效吗？")}</h2>
-<p>{t("Table 5 includes a useful counterexample. With a single residual chain, adding semantic supervision moved FID from 0.202 to 0.211 and top-one retrieval from 0.483 to 0.451. Both means moved in the opposite direction from the split-branch experiment. The plain chain also retained the best top-two through top-five retrieval. The arrangement of the codes matters when interpreting what the teacher contributed.", "表 5 还做了一个容易忽略的对照。把码排成单条残差链时，同样打开语义监督，FID 从 0.202 变为 0.211，首位检索命中率从 0.483 变为 0.451。两个均值的变化方向都与分支配置相反。朴素的单链甚至保留了最好的前二至前五命中率。只说“加入语义就更好”，会漏掉这个实验最值得保留的条件：教师信号加在怎样的表示结构上？")}</p>
-<p>{t("The table averages 30 repeats, with separate generation pools rather than matched performances. It can tell us how configurations behaved across a collection. It cannot tell us which model placed a particular dancer’s foot more convincingly. For that question, keep the caption and viewing conditions fixed, sample several takes and inspect the timing and contact of the feet alongside the retrieval and reconstruction scores.", "表里的生成指标取三十次重复的均值，各配置采样出的舞者和舞步并非逐条配对。因此，这组结果适合回答哪种表示更适合一批文本生成任务。若关心具体一段舞有没有踩实地面，可以固定提示词和机位，多生成几次，回看落脚时刻，再结合检索和重建指标判断。项目页的舞蹈回放就保留了同一份人体动作，切换机器人时可以停在同一拍观察。")}</p>
-<p><a href="https://arxiv.org/abs/2608.24334">{t("SeMoCo paper · Table 5","SeMoCo 公开论文 · 表 5")} ↗</a></p>
-<style>table{width:100%;border-collapse:collapse;font-size:clamp(.78rem,2vw,1rem)}th,td{text-align:left;padding:.7em .35em;border-bottom:1px solid var(--rule)}</style>
+<p>{t("“Step sideways, spread your arms and turn.” Two dancers can follow that sentence perfectly and still choose different strides, arm paths and timing. Which decisions can a motion model make from the text alone?","“向旁边迈步，展开双臂，然后转身。”两个人都能准确地照做，步幅、手臂轨迹和转身时机却各有不同。只凭这句话，模型能确定动作的哪些部分？")}</p>
+<p>{t("SeMoCo gives the two decisions different representations. A sequence of discrete tokens describes how the action unfolds. A continuous motion representation fills in the physical details. In BehaviorGPT, the motion branch draws on SeMoCo’s tokenizer and pretrained backbone. Here we use the standalone text-to-motion model to see how they work.","SeMoCo 用两种表征处理这两个问题。离散的语义词元描述动作如何展开，连续的运动学表征补充具体细节。BehaviorGPT 的动作分支复用了 SeMoCo 的分词器和预训练骨干。下面以独立的文本生成动作模型为例，看看它们如何工作。")}</p>
+<h2>{t("One codec, two streams","一个编解码器，两路表征")}</h2>
+<p>{t("During training, the codec sees a recorded movement. A frozen text–motion retrieval model (TMR) teaches the semantic branch which movements have similar meanings. Vector quantization maps the result to a discrete code. A parallel branch uses seven levels of residual vector quantization (RVQ) to retain details needed for reconstruction. The motion decoder learns to use both streams together.","训练时，编解码器读入一段真实动作。冻结的文本动作检索模型（TMR）为语义分支提供监督，帮助它识别哪些动作含义相近。向量量化将结果映射到离散的语义编码。并行的运动学分支用七级残差向量量化（RVQ）保留重建所需的细节。动作解码器则学习如何结合两路信息还原动作。")}</p>
+<h2>{t("From a sentence to movement","从一句话到一段动作")}</h2>
+<p>{t("At generation time there is no recording to encode. Given text and a target duration, a causal Transformer predicts semantic tokens in order. A conditional flow model then generates continuous kinematic features using six queries for the root, torso and four limbs. Attention connects the parts across time, so the turn of the torso can influence both the planted foot and the path of a hand.","生成时没有现成的动作可供编码。因果 Transformer 根据文本和目标时长，依次预测语义词元。条件流模型再用六个查询分别表示根节点、躯干与四肢，生成连续的运动学特征。注意力在时间和身体部位之间传递信息，让躯干转动、支撑脚落地与手臂轨迹相互协调。")}</p>
+<figure data-flow-demo data-labels={JSON.stringify(stages)}>
+  <div class="board">
+    <strong>{t("Side step → arms out → turn","侧步 → 展臂 → 转身")}</strong>
+    <div class="tokens">{Array.from({length:9},(_,i)=><span>S<sub>{i+1}</sub></span>)}</div>
+    <div class="row"><b>{t("Conditional flow","条件流")}</b><output>32 / 32</output></div>
+    {parts.map((part,i)=><div class="track"><span>{part}</span><svg viewBox="0 0 400 36" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 18H400" stroke="currentColor" opacity=".15"/>
+      <path data-part={i} fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" stroke-width="2" stroke-linejoin="round"/>
+    </svg></div>)}
+    <div class="decode">{t("Semantic tokens + kinematics → motion decoder","语义词元 + 运动学特征 → 动作解码器")}</div>
+    <div class="controls" hidden>
+      <button type="button" data-play data-on={t("Pause","暂停")} data-off={t("Play","播放")}>{t("Play","播放")}</button>
+      <input type="range" min="0" max="1000" value="0" aria-label={t("Generation progress","生成进度")}/>
+      <button type="button" data-step>{t("Step","单步")} →</button>
+    </div>
+    <div data-label></div>
+  </div>
+  <figcaption>{t("Concept animation. The nine tokens and curves are illustrative. The horizontal axis is motion time. The counter shows the 32 flow steps in the project demo, each updating the whole sequence.","原理动画。九个词元和曲线均为示意。横轴表示动作时间，计数器表示项目页采用的 32 步流采样，每一步都更新整段序列。")}</figcaption>
+</figure>
+<p>{t("Pause at step 16. The semantic sequence is already complete, while all six tracks are still changing. Step 16 is halfway through sampling, not halfway through the dance. When sampling ends, the decoder receives the semantic sequence and the generated motion features together.","在第 16 步暂停。此时语义序列已经完整，六条曲线仍在一起变化。这里过半的是采样过程，舞蹈并没有只生成一半。采样结束后，解码器同时接收语义序列与生成的运动学特征。")}</p>
+<h2>{t("How the model is trained","模型如何训练")}</h2>
+<ol>
+  <li><b>{t("Train and freeze the codec. ","训练并冻结编解码器。")}</b>{t("Learn to reconstruct motions while matching the semantic teacher. Freeze the codec and export motion codes, latent features and text features. Both generators then learn against the same representation.","在重建动作的同时学习教师模型提供的语义。冻结编解码器，导出动作编码、隐特征和文本特征，让两个生成阶段使用同一套表征。")}</li>
+  <li><b>{t("Learn the semantic prior. ","训练语义先验。")}</b>{t("Use each recorded sequence as a source of next-token targets. The model learns how the next action depends on the caption, duration and preceding tokens. The HumanML3D recipe averages four checkpoints before the next stage.","用记录下来的语义序列构造下一词元预测目标，学习动作如何随文本、时长和已有词元展开。HumanML3D 配方在进入下一阶段前对四个检查点的权重取平均。")}</li>
+  <li><b>{t("Train the conditional flow. ","训练条件流。")}</b>{t("Flow matching teaches a velocity field that moves noise toward the recorded kinematic features. On HumanML3D, a short second phase uses the frozen semantic prior. The Ω-MotionVerse recipe instead initializes the flow from a pretrained temporal backbone.","流匹配学习一个速度场，引导噪声逐步接近真实动作的运动学特征。HumanML3D 配方在基础训练后还结合冻结的语义先验做短程续训。Ω-MotionVerse 配方则从预训练的时序骨干初始化流模型。")}</li>
+</ol>
+<p><a href="https://github.com/OMEGA-i/SeMoCo/blob/main/docs/TRAINING.md">{t("Training recipes","训练配方")} ↗</a> · <a href={site+"#results"}>{t("Benchmarks","评测结果")} ↗</a> · <a href={site+"#gallery"}>{t("Motion gallery","动作样例")} ↗</a></p>
+<aside>{t("Version note. ","版本说明。")}<a href="https://arxiv.org/abs/2608.24334v2">{t("The paper (v2)","论文 v2")}</a>{t(" describes a depth decoder that predicts residual codes one level at a time. This report follows the body-structured flow generator in the "," 描述的深度解码器逐级预测残差编码。本文采用 ")}<a href={site+"#method"}>{t("project page","项目页")}</a>{t(" and "," 与 ")}<a href="https://github.com/OMEGA-i/SeMoCo">{t("released code","公开代码")}</a>{t(". The seven RVQ levels belong to the codec. They are distinct from the flow sampler’s 32 steps."," 中的分部位流匹配生成器。七级 RVQ 属于编解码器，与流模型的 32 步采样是两个概念。")}</aside>
+<script>
+  import "../../semocoFlow";
+</script>
+<style>
+
+.board{padding:clamp(12px,3vw,28px);background:var(--tint);border-radius:14px;text-align:center}
+.tokens,.row,.track,.controls:not([hidden]){display:flex;align-items:center;gap:6px}
+.tokens{margin:18px 0 24px}
+.tokens span{flex:1;background:var(--paper);border-radius:6px;padding:6px 0;font:600 14px var(--mono)}
+.tokens span.on,.decode.on{background:#1949b8;color:#fff}
+.row{justify-content:space-between;color:var(--accent);font-size:15px}
+.track{font-size:13px;text-align:left;margin-block:5px}
+.track span{width:76px}
+.track svg{min-width:0;flex:1;height:35px;background:var(--paper);color:var(--accent);border-radius:4px}
+.decode{border:1px solid var(--accent);border-radius:8px;font-size:14px;padding:10px;margin:18px 0}
+.controls input{min-width:0;flex:1;accent-color:var(--accent)}
+.controls button{border:1px solid var(--rule);background:var(--paper);color:var(--fg);padding:8px 12px;border-radius:6px;cursor:pointer}
+[data-label]{font:500 14px/1.5 var(--mono);color:var(--accent);margin-top:12px;min-height:3em}
+li{margin-bottom:14px;line-height:1.7}ol{padding-left:1.35em}
+aside{color:var(--muted);border-left:3px solid var(--accent);padding-left:16px;font-size:15px;line-height:1.65;margin-top:30px}
+</style>
