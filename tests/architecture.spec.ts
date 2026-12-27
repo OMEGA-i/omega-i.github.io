@@ -62,7 +62,7 @@ test("Report 03 connects the Thinker to SeMoCo and synchronizes the film",async(
     await page.locator(".sequence a").last().click();
     await expect(page).toHaveURL(new RegExp("/multimodal-parallel-generators/$"));
     await expect(page.locator(".articlebody h3")).toHaveCount(3);
-    for(const [i,time] of [16,26,34].entries()){
+    for(const [i,time] of [24,34,42].entries()){
       await page.locator("[data-time]").nth(i).click();
       await expect.poll(()=>page.locator("video").evaluate(v=>v.currentTime)).toBeGreaterThanOrEqual(time);
       await expect(page.locator("dl").nth(i)).toBeVisible();

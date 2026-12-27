@@ -30,7 +30,7 @@ export const behaviorGpt = {
     },
     {
       "index": "02",
-      "time": 13,
+      "time": 21,
       "label": [
         "Identify the book",
         "确认目标"
@@ -46,7 +46,7 @@ export const behaviorGpt = {
     },
     {
       "index": "03",
-      "time": 21,
+      "time": 29,
       "label": [
         "Change course",
         "途中改道"
@@ -62,7 +62,7 @@ export const behaviorGpt = {
     },
     {
       "index": "04",
-      "time": 33,
+      "time": 41,
       "label": [
         "Adjust the light",
         "根据反馈调灯"

@@ -23,7 +23,7 @@ const chaptersPayload = behaviorGpt.chapters.map((c) => ({
 >
   <div class="thesis-head">
     <div>
-      <small class="stage-kicker">{en ? "CONCEPT FILM · 42 S" : "概念短片 · 42 秒"}</small>
+      <small class="stage-kicker">{en ? "CONCEPT FILM · 50 S" : "概念短片 · 50 秒"}</small>
       <h3 id="code2video-heading">BehaviorGPT</h3>
     </div>
     <a class="read-essay" href={`/${lang}/blog/behaviorgpt/`}>
@@ -45,7 +45,7 @@ const chaptersPayload = behaviorGpt.chapters.map((c) => ({
     >
       <source media="(max-width: 720px)" src={videoMobile} type="video/mp4" />
       <source src={videoHd} type="video/mp4" />
-      <track kind="subtitles" src="/behaviorgpt/a3-zh.vtt" srclang="zh" label="中文" default={!en} />
+      <track kind="subtitles" src={mediaUrl("/behaviorgpt/a3-zh.vtt")} srclang="zh" label="中文" default={!en} />
     </video>
   </div>
 

@@ -2,7 +2,7 @@
 
 [English](https://omega-i.github.io/en/) · [中文](https://omega-i.github.io/zh/)
 
-BehaviorGPT studies how humanoids revise speech and whole-body motion when instructions change mid-task. The 42-second concept film illustrates the design. Its chapter markers live in `src/content.ts`, with video and Chinese subtitles under `public/behaviorgpt/a3*`.
+BehaviorGPT studies how humanoids revise speech and whole-body motion when instructions change mid-task. The 50-second concept film illustrates the design. Its chapter markers live in `src/content.ts`, with video and Chinese subtitles under `public/behaviorgpt/a3*`.
 
 ## Local development
 

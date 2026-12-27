@@ -4,9 +4,9 @@ import { mediaUrl } from "../../media";
 const {lang}=Astro.props as {lang:Lang};
 const t=(en:string,zh:string)=>lang==="en"?en:zh;
 const beats=[
-  {time:16,title:t("Identify","确认目标"),speech:t("“The blue one? Sure.”","“蓝色的那本？好呀。”"),motion:t("Reach for the blue book with both hands.","双手伸向蓝色的书。"),scene:t("The blue book lifts away from the table.","蓝色的书离开桌面。")},
-  {time:26,title:t("Redirect","途中改道"),speech:t("“By the sofa. Got it.”","“放在沙发旁，明白了。”"),motion:t("Keep holding the book and turn toward the sofa.","双手继续捧书，身体转向沙发。"),scene:t("The book stays in the hands as the side table comes closer.","书仍在手中，沙发旁的边桌逐渐靠近。")},
-  {time:34,title:t("Adjust","调整亮度"),speech:t("“Better?”","“这样好些吗？”"),motion:t("Adjust the lamp before asking for feedback.","先调节台灯，再询问用户。"),scene:t("The lamp dims while the book stays on the table.","灯光变暗，书仍留在桌上。")}
+  {time:24,title:t("Identify","确认目标"),speech:t("“The blue one? Sure.”","“蓝色的那本？好呀。”"),motion:t("Reach for the blue book with both hands.","双手伸向蓝色的书。"),scene:t("The blue book lifts away from the table.","蓝色的书离开桌面。")},
+  {time:34,title:t("Redirect","途中改道"),speech:t("“By the sofa. Got it.”","“放在沙发旁，明白了。”"),motion:t("Keep holding the book and turn toward the sofa.","双手继续捧书，身体转向沙发。"),scene:t("The book stays in the hands as the side table comes closer.","书仍在手中，沙发旁的边桌逐渐靠近。")},
+  {time:42,title:t("Adjust","调整亮度"),speech:t("“Better?”","“这样好些吗？”"),motion:t("Adjust the lamp before asking for feedback.","先调节台灯，再询问用户。"),scene:t("The lamp dims while the book stays on the table.","灯光变暗，书仍留在桌上。")}
 ];
 ---
 <p>{t("“By the sofa. Got it.” Imagine hearing that reply while watching the humanoid walk straight past the sofa. Each word could sound right, and the gait could look natural, yet the behavior would still be wrong.","“放在沙发旁，明白了。”如果说完这句话，人形机器人却径直走过了沙发，即使发音清晰、步态自然，整个行为依然是错的。")}</p>
@@ -15,7 +15,7 @@ const beats=[
   <video controls playsinline preload="metadata" poster={mediaUrl("/behaviorgpt/a3.webp")} aria-label={t("BehaviorGPT concept film","BehaviorGPT 概念短片")}>
     <source media="(max-width:720px)" src={mediaUrl("/behaviorgpt/a3-720.mp4")} type="video/mp4"/>
     <source src={mediaUrl("/behaviorgpt/a3.mp4")} type="video/mp4"/>
-    <track kind="subtitles" src="/behaviorgpt/a3-zh.vtt" srclang="zh" label="中文" default={lang==="zh"}/>
+    <track kind="subtitles" src={mediaUrl("/behaviorgpt/a3-zh.vtt")} srclang="zh" label="中文" default={lang==="zh"}/>
   </video>
   <div class="beats">
     {beats.map((b,i)=><button type="button" data-time={b.time} aria-pressed="false">00:{b.time} · {b.title}</button>)}
@@ -100,7 +100,7 @@ const beats=[
     });
     video.ontimeupdate=()=>{
       const time=video.currentTime;
-      select(time<13 || time>=40 ? -1 : time<22 ? 0 : time<33.9 ? 1 : 2);
+      select(time<20.85 || time>=47.38 ? -1 : time<29.48 ? 0 : time<41.93 ? 1 : 2);
     };
   }
 </script>
