@@ -1,0 +1,127 @@
+---
+import {mediaUrl} from "../media";
+const {lang,patrol=false}=Astro.props;
+const t=(en:string,zh:string)=>lang==="en"?en:zh;
+const repo=patrol?"OmegaPlayground":"OmegaTracker";
+const folder=patrol?"/omega-playground/studio":"/omega-tracker/studio";
+const shotSpan=patrol?3.2:3.0;
+const shots=patrol
+  ?[t("Inbound turn","收货口转向"),t("Inventory aisle","进入库存通道"),t("Station dwell","库位停留核验"),t("A3 patrol","A3 跨本体巡检")]
+  :[t("G1 · Step & turn","G1 · 迈步转向"),t("G1 · Walk & stop","G1 · 直行停步"),t("A3 · Step & turn","A3 · 转向跟踪"),t("A3 · Walk & stop","A3 · 直行停步")];
+const stages=patrol
+  ?[["01",t("Observe","观测")],["02",t("Plan","规划")],["03",t("Track","跟踪")],["04",t("Measure","测量")]]
+  :[["25 Hz",t("Reference","参考动作")],["50 Hz",t("Policy","跟踪策略")],["200 Hz",t("Physics","物理仿真")],["50 Hz",t("Feedback","状态反馈")]];
+const courses=[
+  ["Unitree G1","0.772 · 158","0.867 · 106","0.872 · 27"],
+  ["Agibot A3","0.720 · 224","0.857 · 113","0.825 · 65"],
+  ["Unitree H2","0.603 · 367","0.707 · 96","0.776 · 77"],
+  ["SIH2300","0.678 · 215","0.752 · 286","0.851 · 46"]
+];
+---
+<figure class="studio-film" data-physical-film data-span={shotSpan}>
+  <video
+    playsinline
+    muted
+    controls
+    preload="metadata"
+    poster={mediaUrl(folder+".webp")}
+    aria-label={patrol ? t("Ω-Playground · four closed-loop patrol views","Ω-Playground · 四组闭环巡检与第一视角观测") : t("Ω-Tracker · four cross-embodiment tracking trials","Ω-Tracker · 四组跨本体物理跟踪与参考虚影对照")}
+  >
+    <source media="(max-width:720px)" src={mediaUrl(folder+"-720.mp4")} type="video/mp4"/>
+    <source src={mediaUrl(folder+".mp4")} type="video/mp4"/>
+  </video>
+  <div class="choices">
+    {shots.map((name,i)=><button type="button" data-shot={i} aria-pressed={i===0}>{name}</button>)}
+  </div>
+  <figcaption>
+    <span>{patrol?t("Synchronized 3rd-person view, top-down route radar and 25 Hz onboard head camera.","同步展示第三人称场景、俯视路线雷达与 25 Hz 第一视角相机画面。"):t("Solid body shows 50 Hz RL tracking in 200 Hz MuJoCo; translucent ghost shows the 25 Hz reference.","实体为 200 Hz MuJoCo 中的 50 Hz 策略实测姿态，半透明青色虚影为 25 Hz 参考目标。")}</span>
+    <a href={"https://omega-i.github.io/"+repo+"/"+(lang==="zh"?"zh/":"")}>{t("Open interactive studio","打开交互实验台")} ↗</a>
+  </figcaption>
+</figure>
+
+<div class="articlebody">
+<h2 id="reference">{patrol?t("How does a humanoid know when to turn?","机器人如何判断何时转弯？"):t("What happens between two poses?","两个姿态之间发生了什么？")}</h2>
+<p>{patrol?t("The planner picks a waypoint. A controller compares its position with the measured pelvis pose and issues a velocity command in the robot’s frame. As the body turns, the same waypoint moves across that frame. The next command depends on the turn the robot actually made.","规划器选定下一个路点。控制器根据实测骨盆位姿，把路点转换为机器人自身坐标系下的速度指令。机身转动时，同一路点在这个坐标系下的位置也会变化，下一条指令取决于机器人实际转了多少。"):t("At the start of a turn, a planted foot must support the body while the other foot swings forward. Ω-Steer supplies a new reference every 40 ms. After retargeting the motion to the humanoid’s skeleton, the tracker interpolates the reference and adjusts joint targets every 20 ms. That gives it a chance to react to an early foot strike before the next reference arrives.","转身时，一只脚要支撑身体，另一只脚向前摆动。Ω-Steer 每 40 毫秒给出一帧参考动作。动作重定向到人形机器人骨架后，跟踪器对参考帧插值，每 20 毫秒调整一次关节目标。即使摆动脚提前触地，控制器也能在下一帧参考到达前作出响应。")}</p>
+<ol class="clocks">{stages.map(([rate,name],i)=><li style={"--i:"+i}><small>{rate}</small>{name}</li>)}</ol>
+{patrol?<section id="webgpu">
+<h2>{t("From a command to a new observation","从指令到下一次观测")}</h2>
+<p>{t("In the full pipeline, Ω-Steer generates motion for Ω-Tracker to track in MuJoCo. The browser patrol uses recorded gait references with live steering and tracking. Move a waypoint in the demo and watch how the camera view changes as the body follows the new route.","完整流程由 Ω-Steer 生成动作，Ω-Tracker 在 MuJoCo 中跟踪。浏览器巡检使用预录步态参考，实时计算转向与跟踪。试着在演示里调整路点，观察机身沿新路线行进时第一视角如何变化。")}</p>
+<p>{t("To reconstruct an episode with M actions, we keep M + 1 states, including the state after the final action. RGB-D frames sample every other state at 25 Hz. This alignment lets us inspect the image before a command and the physical consequence that follows it.","一段包含 M 个动作的轨迹保留 M + 1 个状态，包括最后一个动作执行后的状态。RGB-D 以 25 Hz 隔帧采样 50 Hz 的状态序列。这样可以同时查到发出指令前的画面和指令执行后的物理结果。")}</p>
+</section>:<section>
+<h2>{t("One movement, four morphologies","同一段动作，四种身体结构")}</h2>
+<p>{t("Copying joint angles directly across humanoids with different leg lengths, torso proportions and joint limits can lift a stance foot off the floor or pull a hand away from its target. Before policy training, we retarget human and generated motion onto Unitree G1, Agibot A3, Unitree H2 and SIH2300 under kinematic and foot-contact constraints so each skeleton preserves stance support and reach geometry. We then train whole-body tracking policies in MuJoCo Warp (4,096 parallel environments in FP32) and validate deployment on physical Unitree G1 hardware.","直接把关节角复制到腿长、躯干比例和关节限位不同的人形本体上，往往会让支撑脚悬空或让手偏离目标。在策略训练前，我们在运动学与足端接触约束下将人类动作与生成动作重定向到 Unitree G1、Agibot A3、Unitree H2 与 SIH2300，为不同骨架保留稳定的支撑脚接触与手部空间几何。在此基础上，各本体在 MuJoCo Warp（4,096 个并行环境，FP32）中训练全身跟踪策略，并在 Unitree G1 真机上完成部署验证。")}</p>
+<h2>{t("Learning to recover","学习恢复平衡")}</h2>
+<p>{t("Ω-Tracker learns a world model from simulated transitions. It rolls the policy forward inside that model so the actor and critic can learn from the consequences of a sequence of corrections. The released 50,000-update training runs compare LaFAN alone, BONES-SEED alone, and two-stage curricula that switch datasets at 25,000 updates, with checkpoints chosen strictly by validation mean.","Ω-Tracker 从仿真状态转移中学习世界模型，并在模型内向前推演，让策略网络和价值网络从连续修正的物理后果中学习。公开的 5 万步训练实验对比了单独使用 LaFAN、单独使用 BONES-SEED，以及在第 2.5 万步切换数据集的两阶段混合课程，所有检查点均严格按验证集均值选取。")}</p>
+<div class="table-wrap">
+  <table class="courses">
+    <thead>
+      <tr>
+        <th>{t("Embodiment","本体")}</th>
+        <th>LaFAN (50k)</th>
+        <th>BONES (50k)</th>
+        <th>LaFAN → BONES</th>
+      </tr>
+    </thead>
+    <tbody>
+      {courses.map(([body,a,b,c])=>(
+        <tr>
+          <th scope="row">{body}</th>
+          <td>{a}</td>
+          <td>{b}</td>
+          <td><strong>{c}</strong></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+<p class="table-note">{t("BONES-SEED held-out evaluation (13,023 clips): mean normalized return · early-termination clip count. Across all four embodiments, initializing on LaFAN for 25k updates before transferring to BONES-SEED reduces early-termination failures.","BONES-SEED 测试集（13,023 段动作）评测：平均归一化回报 · 提前终止失败段数。在全部四种人形本体上，先在 LaFAN 上预热 2.5 万步再迁移至 BONES-SEED，都能显著减少提前终止失败。")}</p>
+<h2>{t("A push during a turn","在转身时施加一次推力")}</h2>
+<p>{t("The browser policy reads ten observations of joint motion, angular velocity, projected gravity and prior actions alongside eleven reference targets. It converts its output into joint position targets. MuJoCo advances four 5 ms steps before the next observation. Try pushing the torso during a turn, then compare the peak tracking error with the time it takes to settle.","浏览器策略读取最近 10 帧关节运动、角速度、重力投影和历史动作，并结合 11 帧参考目标，输出关节位置目标。MuJoCo 每次推进 4 个 5 毫秒的物理步，再采集下一帧观测。试着在转身时推一下躯干，对比跟踪误差的峰值和恢复所需时间。")}</p>
+</section>}
+<slot />
+</div>
+
+<script>
+  for (const player of document.querySelectorAll<HTMLElement>("[data-physical-film]")) {
+    const video = player.querySelector("video")!;
+    const buttons = player.querySelectorAll<HTMLButtonElement>("[data-shot]");
+    const span = Number(player.dataset.span || 3);
+    const update = () => {
+      const index = Math.min(buttons.length - 1, Math.floor((video.currentTime + 0.04) / span));
+      buttons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
+    };
+    buttons.forEach((b, i) => {
+      b.onclick = () => {
+        video.currentTime = i * span;
+        update();
+        void video.play().catch(() => {});
+      };
+    });
+    video.addEventListener("timeupdate", update);
+    video.addEventListener("seeked", update);
+  }
+</script>
+
+<style>
+.studio-film{max-width:1120px;margin:36px auto}
+.studio-film video{display:block;width:100%;aspect-ratio:16/9;background:#0b1724;border-radius:14px;box-shadow:0 18px 44px rgba(8,19,34,.18)}
+.studio-film .choices{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.studio-film button{background:var(--paper);color:var(--fg);border:1px solid var(--rule);border-radius:8px;padding:9px 14px;cursor:pointer;font:560 14px/1.3 var(--font)}
+.studio-film button:hover{border-color:var(--accent)}
+.studio-film button[aria-pressed="true"]{background:#102638;color:#68f3d5;border-color:#102638}
+.studio-film figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px 20px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.studio-film figcaption a{color:var(--accent);font-weight:600;white-space:nowrap}
+.clocks{display:grid;grid-template-columns:repeat(4,1fr);padding:0;list-style:none;background:#101d30;border-radius:16px;overflow:hidden;color:white;margin:22px 0}
+.clocks li{padding:18px 8px;text-align:center;font-size:clamp(12px,2vw,17px);animation:pulse 4s calc(var(--i)*1s) infinite}
+.clocks small{display:block;font:13px var(--mono);color:#60eed8;margin-bottom:6px}
+@keyframes pulse{0%,24%{background:#24526b}25%,100%{background:transparent}}
+@media(prefers-reduced-motion:reduce){.clocks li{animation:none}}
+@media(max-width:510px){.clocks{grid-template-columns:1fr 1fr}}
+.table-wrap{margin:20px 0 8px;overflow-x:auto}
+.courses{width:100%;border-collapse:collapse;font-size:clamp(13px,2vw,15.5px);font-variant-numeric:tabular-nums}
+.courses :is(th,td){padding:11px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.courses th:first-child{text-align:left}
+.courses thead{color:var(--muted);font:600 12px/1.4 var(--mono)}
+.courses strong{color:var(--accent)}
+.table-note{font-size:14px;color:var(--muted)}
+</style>

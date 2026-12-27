@@ -1,0 +1,86 @@
+---
+import type { Lang } from "../../content";
+import Physical from "../Physical.astro";
+const { lang } = Astro.props as { lang: Lang };
+const en = lang === "en";
+const t = (a: string, b: string) => (en ? a : b);
+const demo = `https://omega-i.github.io/OmegaPlayground/${en ? "" : "zh/"}`;
+const moments = [
+  [10.54, t("The command changes", "下达转向指令"), t("Inbound dwell is complete. The next target is the side aisle.", "收货口停留完成，下一个目标切换到侧通道。")],
+  [10.8, t("The body responds", "机身开始响应"), t("Pelvis yaw has moved 10° from its heading at departure.", "相对出站朝向，骨盆角度首次变化超过 10°。")],
+  [20.76, t("Entering the inventory aisle", "进入库存区通道"), t("The measured path reaches the waypoint in the inventory aisle.", "实测轨迹到达通往库存区的途经点。")],
+] as const;
+const runs = [
+  ["Unitree G1", "10.54 s", "31.66 s", "60.04 s", "0 / 3,003"],
+  ["Agibot A3", "10.00 s", "30.26 s", "57.84 s", "0 / 2,893"],
+];
+---
+<Physical lang={lang} patrol>
+  <section id="inspection">
+    <h2>{t("One example from the warehouse", "一次从展厅中央出发的巡检")}</h2>
+    <p>{t(
+      "G1 starts at the intersection of the showroom aisles. After the inbound stop it turns back toward the intersection and follows the next aisle to inventory. Compare the instant the waypoint changes with the time the measured pelvis heading starts to turn.",
+      "G1 从展厅中央的十字通道出发，在收货口停留后折回路口，再转入通往库存区的走廊。控制器切换目标点时，身体需要时间调整朝向。把指令与实测骨盆朝向放在同一条时间轴上，就能看到这段间隔。",
+    )}</p>
+    <figure class="moments">
+      {moments.map(([sec, title, body]) => (
+        <a href={`${demo}?view=ego&t=${sec}#scene`}>
+          <small>{sec} s ↗</small>
+          <strong>{title}</strong>
+          <span>{body}</span>
+        </a>
+      ))}
+    </figure>
+    <p>{t(
+      "At inventory, the task requires four continuous seconds within 0.55 m of the station at a measured speed of at most 0.28 m/s. G1 meets that condition at 31.66 s and finishes its return at 60.04 s. Running the same seven-waypoint mission with Agibot A3 under its own tracker reaches inventory dwell at 30.26 s and docks at 57.84 s—both with zero rack contacts across every 50 Hz clearance sample.",
+      "到了库存区，“检查完成”也有具体含义：机器人须在站点半径 0.55 米内，以不超过 0.28 米/秒的实测地速连续停留 4 秒。G1 在 31.66 秒满足条件，于 60.04 秒完成返航；由专属跟踪策略驱动的智元 A3 在同一条七路点任务上于 30.26 秒完成库存停留、57.84 秒返航归位——两台机器人在全程 50 Hz 净空采样中均为零货架接触。",
+    )}</p>
+    <div class="table-wrap">
+      <table class="runs">
+        <thead>
+          <tr>
+            <th>{t("Humanoid", "机器人本体")}</th>
+            <th>{t("Inbound", "收货口")}</th>
+            <th>{t("Inventory dwell", "库存停留完成")}</th>
+            <th>{t("Dock return", "返航归位")}</th>
+            <th>{t("Rack contacts (50 Hz)", "货架接触（50 Hz）")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {runs.map(([body, ...cells]) => (
+            <tr><th scope="row">{body}</th>{cells.map((c) => <td>{c}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>{t(
+      "If we kept only a binary success label, we would lose the distinction between seeing the station, reaching it and staying stable inside the dwell radius. The synchronized record lets us recover all three from the same journey.",
+      "如果只保存最后一个“成功”标签，就会丢掉看见库位、走到库位、在半径内稳定停够时间之间的区别。保留这段同步交互记录，我们才能从同一趟行程中分别回答这三个问题。",
+    )}</p>
+  </section>
+  <section id="flywheel">
+    <h2>{t("Closing the loop back to BehaviorGPT", "反哺 BehaviorGPT 导航后训练")}</h2>
+    <p>{t(
+      "Offline motion capture teaches a model how a body moves, not how a wide turn shifts the corridor in the onboard camera or narrows clearance before the next shelf. In Ω-Playground, every trial pairs 25 Hz first-person RGB-D video with 50 Hz proprioceptive states and executed actions on one shared clock.",
+      "离线动捕数据能教会模型身体如何运动，却无法告诉它“转弯偏宽半步会让走廊在第一视角里怎样偏移、下一排货架前的净空会缩小多少”。在 Ω-Playground 中，每一趟闭环运行都在同一时钟下将 25 Hz 第一视角 RGB-D 视频与 50 Hz 本体状态及实际执行动作严格对齐。",
+    )}</p>
+    <p>{t(
+      "We feed these synchronized closed-loop trajectories back to post-train BehaviorGPT’s shared Action Expert on navigation tasks—connecting physical consequences in Report 07 directly back to the unified behavior model introduced in Report 01.",
+      "我们将这些同步采集的闭环视觉、本体状态与动作轨迹回流，用于对 BehaviorGPT 的共享 Action Expert 开展导航后训练——让第 07 篇中的物理执行结果真正回馈到第 01 篇提出的统一行为基础模型中。",
+    )}</p>
+  </section>
+  <slot />
+</Physical>
+<style>
+.moments{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--rule);margin:26px 0}
+.moments a{display:grid;align-content:start;gap:8px;text-decoration:none;padding:18px 12px;color:var(--fg)}
+.moments small{color:var(--accent);font-family:var(--mono)}
+.moments span{font-size:.9rem;color:var(--muted)}
+.moments a:hover strong{text-decoration:underline}
+@media(max-width:650px){.moments{grid-template-columns:1fr}.moments a+a{border-top:1px solid var(--rule)}}
+.table-wrap{margin:20px 0;overflow-x:auto}
+.runs{width:100%;border-collapse:collapse;font-size:clamp(13px,2vw,15.5px);font-variant-numeric:tabular-nums}
+.runs :is(th,td){padding:11px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.runs th:first-child{text-align:left}
+.runs thead{color:var(--muted);font:600 12px/1.4 var(--mono)}
+</style>

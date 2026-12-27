@@ -1,36 +1,40 @@
 ---
-import JoystickReport from "../../../components/notes/JoystickReport.astro";
-import Generators from "../../../components/notes/Generators.astro";
-import OmniThinker from "../../../components/notes/OmniThinker.astro";
+import BehaviorGPT from "../../../components/reports/BehaviorGPT.astro";
+import Generators from "../../../components/reports/Generators.astro";
+import OmniThinker from "../../../components/reports/OmniThinker.astro";
+import Playground from "../../../components/reports/Playground.astro";
+import SeMoCo from "../../../components/reports/SeMoCo.astro";
+import Steer from "../../../components/reports/Steer.astro";
+import Tracker from "../../../components/reports/Tracker.astro";
 import Layout from "../../../layouts/Layout.astro";
-import {locales, type Lang} from "../../../content";
-import {reports} from "../../../reports";
-import Physical from "../../../components/notes/Physical.astro";
-export function getStaticPaths(){
-  return locales.flatMap(lang=>reports(lang).filter(r=>r.url.includes("/reports/")).map(r=>({params:{lang,slug:r.slug}})));
-}
-const lang=Astro.params.lang as Lang;
-const t=(en:string,zh:string)=>lang==="en"?en:zh;
-const r=reports(lang).find(r=>r.slug===Astro.params.slug)!;
-const thinker = r.slug==="omni-thinker";
-const generators = r.slug==="multimodal-parallel-generators";
-const joystick = r.slug==="omega-steer";
+import { locales, type Lang } from "../../../content";
+import { reports } from "../../../reports";
 
+export function getStaticPaths() {
+  return locales.flatMap((lang) => reports(lang).map((r) => ({ params: { lang, slug: r.slug } })));
+}
+
+const bodies = {
+  "behaviorgpt": BehaviorGPT,
+  "omni-thinker": OmniThinker,
+  "multimodal-parallel-generators": Generators,
+  "semoco": SeMoCo,
+  "omega-steer": Steer,
+  "omega-tracker": Tracker,
+  "omega-playground": Playground,
+} as const;
+
+const lang = Astro.params.lang as Lang;
+const r = reports(lang).find((item) => item.slug === Astro.params.slug)!;
+const Body = bodies[r.slug as keyof typeof bodies];
 ---
 <Layout lang={lang} title={r.title} description={r.intro}>
   <article class="wrap detail">
-    <div class="breadcrumb"><a href={`/${lang}/#reports`}>{t("Reports","技术报告")}</a> / {r.number} · {r.area}</div>
+    <div class="breadcrumb"><a href={`/${lang}/reports/`}>{lang === "en" ? "Reports" : "技术报告"}</a> / {r.number} · {r.area}</div>
     <h1>{r.title}</h1>
-    <p class="deck">{r.subtitle}</p>
-    {r.slug==="omega-tracker" && <Physical lang={lang}/> }
-    {joystick && <JoystickReport lang={lang}/>}
-    <div class="articlebody">
-      {thinker ? <OmniThinker lang={lang}/> : generators ? <Generators lang={lang}/> : null}
-      <div class="links">{r.links.map(([label,url])=><a href={url}>{label} ↗</a>)}</div>
-    </div>
+    <p class="deck">{r.deck}</p>
+    <Body lang={lang}>
+      {r.links.length > 0 && <div class="links">{r.links.map(([label, url]) => <a href={url}>{label} ↗</a>)}</div>}
+    </Body>
   </article>
 </Layout>
-<style>
-.articlebody img {width:100%;border-radius:10px}
-.links {display:flex;flex-wrap:wrap;gap:20px;margin-block:36px}
-</style>

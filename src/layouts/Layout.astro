@@ -17,7 +17,8 @@ const path = Astro.url.pathname,
   altPath = path.replace("/" + lang + "/", "/" + alt + "/");
 const series = reports(lang);
 const index = series.findIndex(r=>r.url===path);
-const next = series[index+1];
+const prev = index > 0 ? series[index-1] : undefined;
+const next = index >= 0 ? series[index+1] : undefined;
 const t = (en: string, zh: string) => tr(lang, [en, zh]);
 ---
 
@@ -55,7 +56,7 @@ const t = (en: string, zh: string) => tr(lang, [en, zh]);
         <nav aria-label={t("Main navigation", "主导航")}>
           <a href={`/${lang}/#vision`}>{t("Vision","愿景")}</a>
           <a href={`/${lang}/#solutions`}>{t("Solutions","解决方案")}</a>
-          <a href={`/${lang}/#reports`}>{t("Reports","报告")}</a>
+          <a href={`/${lang}/reports/`}>{t("Reports","报告")}</a>
         </nav>
         <div class="tools">
           <a href="https://github.com/OMEGA-i" class="github">
@@ -85,7 +86,15 @@ const t = (en: string, zh: string) => tr(lang, [en, zh]);
     </header>
     <main id="main">
       <slot />
-      {index>=0 && <div class="wrap sequence"><a href={`/${lang}/#reports`}>← {t("All reports","全部报告")}</a>{next && <a href={next.url}>{next.number} · {next.title} →</a>}</div>}
+      {index>=0 && (
+        <nav class="wrap sequence" aria-label={t("Report series navigation", "系列报告导航")}>
+          <div class="seq-left">
+            <a href={`/${lang}/reports/`}>{prev ? "↑" : "←"} {t("All reports","全部报告")}</a>
+            {prev && <><span aria-hidden="true">·</span><a href={prev.url}>← {prev.number} · {prev.title}</a></>}
+          </div>
+          {next && <a class="seq-next" href={next.url}>{next.number} · {next.title} →</a>}
+        </nav>
+      )}
     </main>
     <footer class="wrap foot">
       <a class="brand" href={"/" + lang + "/"}>
@@ -124,5 +133,8 @@ const t = (en: string, zh: string) => tr(lang, [en, zh]);
 </html>
 
 <style>
-.sequence {display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-block:30px;border-top:1px solid var(--rule);color:var(--accent)}
+.sequence {display:flex;justify-content:space-between;align-items:center;gap:14px 20px;flex-wrap:wrap;padding-block:30px;border-top:1px solid var(--rule);color:var(--accent);font-size:15px}
+.seq-left {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seq-left span {color:var(--muted)}
+.seq-next {margin-left:auto;font-weight:560}
 </style>

@@ -1,16 +1,8 @@
 import { defineConfig } from "astro/config";
 export default defineConfig({
   vite: {
-    optimizeDeps: {
-      include: [
-        "onnxruntime-web/webgpu",
-        "three",
-        "three/addons/controls/OrbitControls.js",
-      ],
-    },
-  },
-  redirects: {
-    ...Object.fromEntries(["en","zh"].flatMap(lang => [["joystick","omega-steer"],["supermimickit","omega-tracker"]].map(([old,next])=>["/"+lang+"/reports/"+old+"/","/"+lang+"/reports/"+next+"/"])))
+    // tools/semoco/film.mjs imports the pre-bundled Three.js from the dev server.
+    optimizeDeps: { include: ["three"] },
   },
   devToolbar: { enabled: false },
   site: "https://omega-i.github.io",

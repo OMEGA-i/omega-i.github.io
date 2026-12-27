@@ -26,10 +26,13 @@ test("BehaviorGPT film player switches chapters and links to the model overview 
       await expect(stage.locator("[data-ch-idx]")).toHaveText(`0${i + 1}`);
     }
 
-    await expect(page.getByRole("link", { name: /UMR/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: /MotionViewer/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /^UMR/ })).toHaveCount(0);
+    await expect(page.locator("#reports")).toContainText(lang === "en" ? "Whole-body control" : "全身控制");
+    await expect(page.getByRole("link", { name: "Ω-Steer", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ω-Tracker", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ω-Playground", exact: true })).toBeVisible();
     await page.locator(".report .resources a").first().click();
-    await expect(page).toHaveURL(new RegExp("/"+lang+"/blog/behaviorgpt/$"));
+    await expect(page).toHaveURL(new RegExp("/"+lang+"/reports/behaviorgpt/$"));
   }
 });
 
@@ -38,10 +41,12 @@ test("BehaviorGPT design note renders cleanly on mobile without overflow", async
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   for (const lang of ["en", "zh"] as const) {
-    const res = await page.goto(`/${lang}/blog/behaviorgpt/`);
+    const res = await page.goto(`/${lang}/reports/behaviorgpt/`);
     expect(res?.status()).toBe(200);
     await expect(page.locator("h1")).toBeVisible();
-    await expect(page.locator(".articlebody section")).toHaveCount(2);
+    await expect(page.locator(".breadcrumb")).toContainText("01 ·");
+    await expect(page.locator(".articlebody section")).toHaveCount(3);
+    await expect(page.locator("table.revision tbody tr")).toHaveCount(3);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= window.innerWidth,

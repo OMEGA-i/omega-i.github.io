@@ -1,0 +1,108 @@
+---
+import type { Lang } from "../../content";
+import { mediaUrl } from "../../media";
+import Architecture from "../Architecture.astro";
+const { lang } = Astro.props as { lang: Lang };
+const t = (en: string, zh: string) => lang === "en" ? en : zh;
+const turns = [
+  [
+    "00:21",
+    t("“The blue one?”", "“蓝色的那本？”"),
+    t("Resolve which book the speaker means and commit to a bimanual grasp.", "结合视线与桌面场景确认目标书籍，确立双手抓取计划。"),
+    t("Dialogue context and standing balance while reaching.", "既有对话语境，以及伸手取书时的站姿平衡。")
+  ],
+  [
+    "00:29",
+    t("“Leave it by the sofa instead. … Turn on the lamp?”", "“改放到沙发旁边吧……再帮我开一下灯？”"),
+    t("Switch destination from the speaker to the sofa side table; queue the lamp action.", "将目的地从用户身边改为沙发旁边桌，并衔接开灯子任务。"),
+    t("Object identity (“it” = the blue book) and steady two-handed support mid-stride.", "指代对象（“它”即手里的蓝书）以及行走中的双手托持稳定。")
+  ],
+  [
+    "00:41",
+    t("“A little softer.”", "“再暗一点。”"),
+    t("Adjust the dimmer and ask “Better?” to confirm the new brightness.", "调低台灯亮度，并以“这样好些吗？”确认新亮度是否合适。"),
+    t("Prior turn’s lamp context and the book already placed on the side table.", "上一轮刚刚建立的台灯语境，以及已稳妥放好的书。")
+  ]
+];
+---
+<figure class="cover">
+  <img src={mediaUrl("/behaviorgpt/route.webp")} width="1080" height="500" alt={t("A humanoid carrying a blue book toward the sofa", "人形机器人手捧蓝色的书走向沙发")} />
+  <figcaption>{t("The humanoid changes course in the BehaviorGPT concept film.", "概念短片中，人形机器人在送书途中改变方向。")}</figcaption>
+</figure>
+<div class="articlebody">
+<section>
+  <h2>{t("“Wait. Leave it by the sofa instead.”", "“等等，改放到沙发旁边吧。”")}</h2>
+  <p>{t(
+    "In our concept film, a humanoid is already walking toward you with a blue book in both hands when you change your mind. You never say which book you mean a second time. You never ask the humanoid to keep holding it.",
+    "在概念短片里，人形机器人正双手捧着一本蓝色的书向你走来。你临时改了主意。你没有再说一遍是哪本书，也没有特意嘱咐它继续拿稳。"
+  )}</p>
+  <p>{t(
+    "What should change, and what should carry over? The destination changes. The grip stays steady. As the humanoid says “By the sofa. Got it,” its first step toward the sofa is already part of the answer.",
+    "这句话改变了什么？又有哪些动作应该延续？目的地变了，手里的书仍要拿稳。机器人说着“放在沙发旁，明白了”，转向沙发的第一步也是它回答的一部分。"
+  )}</p>
+  <p>{t(
+    "In a conventional modular pipeline—speech recognition, a text language model, a waypoint planner and a locomotion controller—each component sees only a slice of that moment. Handoffs add delay before the first word or turn, vocal prosody drifts out of step with body motion, and replanning a route has no shared representation of why the hands must remain level.",
+    "如果按传统级联方式把语音识别、文本大模型、航点规划器和运动控制器串在一起，每个模块都只能看到这一刻的一个切面。模块交接会推迟第一声回应与第一步转向，语音语调容易与身体动作脱节，重新规划路线时也缺少对“双手正托着书”这一持续状态的共享表征。"
+  )}</p>
+</section>
+<section>
+  <h2>{t("Modeling behavior as a whole", "把行为作为一个整体来建模")}</h2>
+  <p>{t(
+    "That first step captures the idea behind BehaviorGPT. What we say gives meaning to how we move, and how we move tells others what we understood. Both unfold over time, often while the other person is still speaking.",
+    "这一步体现了 BehaviorGPT 的建模理念。话语让动作有了含义，动作也让对方看出我们理解了什么。两者在时间上交织，常常在对方还没说完时就已经开始。"
+  )}</p>
+  <p>{t(
+    "We want a humanoid behavior foundation model to carry a shared understanding of the task across interaction, navigation and manipulation. As new information arrives, the model revises the part of an ongoing behavior that must change while preserving the rest.",
+    "我们希望人形机器人行为基础模型在交互、导航与操作之间始终保持一致的任务理解。新的信息到来时，模型只修改当前行为中需要调整的部分，同时自然延续其余动作。"
+  )}</p>
+  <div class="table-wrap">
+    <table class="revision">
+      <thead>
+        <tr>
+          <th>{t("Moment", "短片时刻")}</th>
+          <th>{t("What updates", "更新的部分")}</th>
+          <th>{t("What carries over", "延续的部分")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {turns.map(([time, quote, changed, kept]) => (
+          <tr>
+            <th scope="row"><code>{time}</code><span>{quote}</span></th>
+            <td>{changed}</td>
+            <td>{kept}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section>
+  <h2>{t("How the seven reports unfold", "七篇报告如何展开这条主线")}</h2>
+  <p>{t(
+    "The reports in this series trace one behavior loop from multimodal reasoning to physical execution. Reports 02 and 03 examine how Omni Thinker deliberates, accelerates token generation with EAGLE-3, distills causal navigation reasoning from Alpamayo 2 Edge, and drives speech, motion and training-time video prediction in parallel.",
+    "本系列七篇报告沿着同一条行为闭环，从多模态推理一路展开到物理执行。报告 02 与 03 讨论 Omni Thinker 如何通过循环层深入思考、借助 EAGLE-3 降低回复延迟、从 Alpamayo 2 Edge 蒸馏因果链导航推理，并并行驱动语音、全身动作与训练期未来画面预测。"
+  )}</p>
+  <p>{t(
+    "Reports 04 and 05 look inside motion generation: SeMoCo decouples semantic tokens from body-structured flow matching, while Ω-Steer turns continuous velocity commands into mid-stride whole-body references. Reports 06 and 07 follow those references into physics—tracking across embodiments in Ω-Tracker and collecting closed-loop experience in Ω-Playground to post-train BehaviorGPT.",
+    "报告 04 与 05 深入动作生成：SeMoCo 将离散动作语义与分部位流匹配解耦，Ω-Steer 将连续速度指令实时转化为可中途变向的全身参考动作。报告 06 与 07 则进入物理闭环——在 Ω-Tracker 中跨本体跟踪并抵御扰动，在 Ω-Playground 中采集同步闭环轨迹反哺 BehaviorGPT 导航后训练。"
+  )}</p>
+</section>
+<slot />
+</div>
+<Architecture lang={lang} />
+<style>
+.table-wrap{margin:24px 0 8px;overflow-x:auto}
+.revision{width:100%;border-collapse:collapse;font-size:15px;line-height:1.6}
+.revision :is(th,td){padding:13px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.revision thead th{font:600 12px/1.4 var(--mono);letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.revision tbody th{width:28%;font-weight:600}
+.revision tbody th code{display:block;font:600 12px/1.4 var(--mono);color:var(--accent);margin-bottom:3px}
+.revision tbody th span{display:block;color:var(--fg)}
+@media(max-width:640px){
+  .revision,.revision tbody,.revision tr,.revision th,.revision td{display:block;width:100%}
+  .revision thead{display:none}
+  .revision tbody tr{padding:14px 0;border-bottom:1px solid var(--rule)}
+  .revision :is(th,td){border:0;padding:4px 0}
+  .revision tbody th{width:100%;margin-bottom:4px}
+}
+</style>

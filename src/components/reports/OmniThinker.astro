@@ -4,8 +4,9 @@ import ThinkerFigure from "../ThinkerFigure.astro";
 const {lang}=Astro.props as {lang:Lang};
 const t=(en:string,zh:string)=>lang==="en"?en:zh;
 ---
+<div class="articlebody">
 <p>{t("“Leave it by the sofa instead.” In our film, a humanoid hears those words while carrying a blue book. The reply takes a moment. Understanding it requires keeping track of the book, the new destination and the action already in progress.","“改放到沙发旁边吧。”短片中，人形机器人听到这句话时，手里还捧着一本蓝色的书。回答只需几个字，却要同时理解“它”指的是哪本书、目的地改到了哪里，以及手上哪些动作还要继续。")}</p>
-<p>{t("Omni Thinker faces two timing questions. How much computation should it spend interpreting the request? Once it has a reply, how quickly can it deliver the words? We first change how the decoder processes context, then use EAGLE-3 to draft and verify the reply.","这给 Omni Thinker 提出了两个问题。理解这句话需要多少计算？理解之后，又能多快说出回应？我们先改造解码器，让它可以反复处理同一段上下文，再接入 EAGLE-3，加快回复词元的生成。")}</p>
+<p>{t("Omni Thinker faces three questions at once. How much computation should it spend interpreting the request in context? Once it has a reply, how quickly can it deliver the words? And how does it turn first-person visual geometry and a revised instruction into a causal route decision? We address them in turn with a Looped Transformer, EAGLE-3 speculative decoding and Chain-of-Causation navigation distillation.","这给 Omni Thinker 同时提出了三个问题。结合语境理解这句话需要多少计算？确定回应后，能多快说出第一句话？又如何把第一视角空间观察与临时改口的指令转化为有因果依据的改道决策？我们依次通过 Looped Transformer、EAGLE-3 投机解码和因果链（CoC）导航推理蒸馏来回答它们。")}</p>
 <section id="loop">
   <h2>01　Looped Transformer</h2>
   <h3>{t("Revisit the context before choosing a token","在选择下一个词元之前，回看同一段上下文")}</h3>
@@ -29,6 +30,16 @@ const t=(en:string,zh:string)=>lang==="en"?en:zh;
   <p>{t("For a reply as short as “By the sofa,” draft overhead can outweigh the saved work. To measure the benefit, compare the same loop configuration with drafting on and off. Track accepted tokens per round, time to first token, intervals between tokens and time to first audible speech. The last measurement includes speech synthesis. The illustrations here explain the method and do not report an Omni Thinker speedup.","对于“放在沙发旁”这样短的回答，起草本身的开销就可能超过节省的时间。评估时应固定循环轮数，对比开启和关闭草稿模型时每轮接受的词元数、首词元延迟、词元间隔，以及用户听见第一声回应的时间。最后一项还包含语音合成耗时。本文图示用于解释机制，尚未给出 Omni Thinker 的实测加速比。")}</p>
   <aside>{t("Method reference","方法参考")} · <a href="https://arxiv.org/abs/2503.01840">Li et al. (2025), EAGLE-3: Scaling up Inference Acceleration of Large Language Models via Training-Time Test ↗</a></aside>
 </section>
+<section id="coc">
+  <h2>03　{t("CoC Navigation Distillation","因果链导航推理蒸馏")}</h2>
+  <h3>{t("Distilling spatial cause and effect from Alpamayo 2 Edge","从 Alpamayo 2 Edge 蒸馏空间因果推理")}</h3>
+  <p>{t("Naming objects in a room is not yet a navigation plan. When “Leave it by the sofa instead” arrives mid-stride, Omni Thinker has to connect what the onboard camera sees—clearance past a low table, where the side table stands relative to the sofa, current heading—with what the body is already doing: walking forward with both hands occupied by the blue book.","认出房间里的物体并不等于规划出可行路线。当“改放到沙发旁边吧”在行走途中到来时，Omni Thinker 需要把第一视角相机看到的场景结构——绕过茶几所需的净空、边桌相对沙发的方位、当前机身朝向——与身体正在执行的动作结合起来：双手正托着蓝色的书向前迈步。")}</p>
+  <p>{t("To strengthen spatial reasoning without splitting navigation into a separate runtime planner, we distill Chain-of-Causation (CoC) navigation reasoning from Alpamayo 2 Edge into Omni Thinker. Rather than supervising trajectories as isolated coordinates, CoC traces make explicit which observed obstacle, landmark or dialogue change causes each adjustment in heading, speed and task order.","为了在不拆出独立在线规划器的前提下增强空间推理能力，我们设计了导航推理蒸馏方案，将 Alpamayo 2 Edge 的因果链（Chain-of-Causation, CoC）推理能力迁移至 Omni Thinker。不同于只用孤立坐标监督轨迹，CoC 显式刻画了是哪处障碍物、地标或对话变更导致了朝向、速度与动作顺序的调整。")}</p>
+  <ThinkerFigure lang={lang} kind="coc"/>
+  <p>{t("During post-training on paired first-person navigation scenes and revised instructions, Alpamayo 2 Edge acts as a teacher that links scene cues and task constraints to causal route decisions. Omni Thinker internalizes those causal links inside its looped multimodal representation. At deployment, the teacher is absent: one forward loop coordinates the spoken acknowledgement and the rerouted behavior intent that feeds the downstream generators.","在配对的第一视角导航场景与改口指令后训练中，Alpamayo 2 Edge 作为教师模型，将视觉线索、身体约束与路径决策之间的因果链条显式提供给学生模型。Omni Thinker 将这一因果推理内化到循环多模态表征之中。部署时无需运行教师模型，同一次前向推理即可协同生成口头确认与更新后的行动意图，送往下游并行生成器。")}</p>
+</section>
+<slot />
+</div>
 <style>
 section{margin-top:48px;padding-top:10px;border-top:1px solid var(--rule);scroll-margin-top:24px}
 section h2{color:var(--accent);letter-spacing:-.03em}

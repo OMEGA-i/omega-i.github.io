@@ -4,12 +4,12 @@ import {mediaUrl} from "../../media";
 
 const {lang}=Astro.props as {lang:Lang};
 const t=(en:string,zh:string)=>lang==="en"?en:zh;
-const names:Record<string,string>={diagonal:t("Diagonal","斜向"),forward:t("Forward","前进"),left:t("Sidestep","侧移"),backward:t("Backward","后退"),idle:t("Idle","静止")};
+const names:Record<string,string>={diagonal:t("Diagonal","斜向"),forward:t("Forward","前进"),left:t("Sidestep","侧移"),backward:t("Backward","后退"),jog:t("Jog","慢跑")};
 ---
 <figure class="studio-film" data-studio-film>
-  <video playsinline controls muted preload="metadata" poster={mediaUrl("/joystick/studio.webp")} src={mediaUrl("/joystick/studio.mp4")} aria-label={t("Ω-Steer · five generated movement references","Ω-Steer · 五组生成动作参考")}></video>
+  <video playsinline controls muted preload="metadata" poster={mediaUrl("/omega-steer/studio.webp")} src={mediaUrl("/omega-steer/studio.mp4")} aria-label={t("Ω-Steer · five generated movement references","Ω-Steer · 五组生成动作参考")}></video>
   <div class="choices">
-    {[names.forward,names.diagonal,names.left,names.backward,t("Jog","慢跑")].map((name,i)=><button type="button" data-shot={i} aria-pressed={i===0}>{name}</button>)}
+    {[names.forward,names.diagonal,names.left,names.backward,names.jog].map((name,i)=><button type="button" data-shot={i} aria-pressed={i===0}>{name}</button>)}
   </div>
   <figcaption>{t("The joystick shows the requested velocity. The curve shows how fast the pelvis moves with each step.","摇杆显示目标速度，曲线显示每一步中骨盆的实际移动速率。")}</figcaption>
 </figure>
@@ -36,8 +36,9 @@ const names:Record<string,string>={diagonal:t("Diagonal","斜向"),forward:t("Fo
   </table>
   <p>{t("Each module trains for 100,000 updates in FP32 with AdamAtan2 and zero weight decay. The learning rate warms up for 1,000 updates and follows a cosine schedule defined over 200,000 updates. Training stops halfway through that schedule. The conditioning curriculum runs for the first 20,000 updates.","每个模块使用 FP32 和 AdamAtan2 优化器训练 10 万步，权重衰减为零。学习率预热 1,000 步，余弦调度按 20 万步设置，实际训练在第 10 万步结束。前 2 万步采用渐进式条件训练。")}</p>
   <h2>{t("Changing direction mid-stride","迈步途中如何转向")}</h2>
-  <p>{t("Suppose the command changes from forward to forward-left. The ","假设指令从前进变为左前方斜行。")}<a href="https://github.com/OMEGA-i/OmegaSteer/blob/main/src/joystick/streaming.py">{t("streaming implementation","流式推理代码")}</a>{t(" keeps four frames of recent motion and updates the target relative to the current heading. It blends the overlapping predictions, gradually shifting weight from the old path to the new one. Only the next eight frames (0.32 seconds) are committed before replanning.","保留最近四帧动作，根据当前朝向更新目标。在两次预测重叠的部分，旧预测的权重逐渐降低，新预测的权重逐渐提高。每轮只输出接下来的八帧（0.32 秒），随后就能根据新指令重新规划。")}</p>
+  <p>{t("Suppose the command changes from forward to forward-left. The ","假设指令从前进变为左前方斜行。")}<a href="https://github.com/OMEGA-i/OmegaSteer/blob/main/src/omega_steer/streaming.py">{t("streaming implementation","流式推理代码")}</a>{t(" keeps four frames of recent motion and updates the target relative to the current heading. It blends the overlapping predictions, gradually shifting weight from the old path to the new one. Only the next eight frames (0.32 seconds) are committed before replanning.","保留最近四帧动作，根据当前朝向更新目标。在两次预测重叠的部分，旧预测的权重逐渐降低，新预测的权重逐渐提高。每轮只输出接下来的八帧（0.32 秒），随后就能根据新指令重新规划。")}</p>
   <p>{t("Ω-Steer produces a reference pose every 40 ms. Ω-Tracker needs a target every 20 ms, so the application interpolates positions and joint angles between reference frames and uses spherical interpolation for rotations. The whole-body controller then tracks those targets under physical constraints.","Ω-Steer 每 40 毫秒给出一帧参考姿态，Ω-Tracker 每 20 毫秒需要一个跟踪目标。应用层对相邻帧的位置和关节角做线性插值，对旋转做球面插值，再由全身控制器在物理约束下跟踪这些目标。")}</p>
+  <slot />
 </div>
 <script>
 

@@ -1,10 +1,17 @@
 ---
+import DancePlayer from "../DancePlayer.astro";
 const en = Astro.props.lang === "en";
 const t=(a:string,b:string)=>en?a:b;
 const site="https://omega-i.github.io/SeMoCo-Page/";
 const parts=en?["Root","Torso","Left arm","Right arm","Left leg","Right leg"]:["根节点","躯干","左臂","右臂","左腿","右腿"];
 const stages=en?["Predict semantic tokens in time order","Generate six body-part features together","Decode both streams into whole-body motion"]:["沿时间轴逐个预测语义词元","联合生成六个身体部位的运动特征","融合两路表征，解码为全身动作"];
+const diagram=site+"assets/figures/overview.png";
 ---
+<figure class="cover">
+  <a href={diagram} target="_blank" rel="noopener"><img src={diagram} alt={t("SeMoCo semantic and kinematic branches and motion decoder","SeMoCo 的语义分支、运动学分支与动作解码器")} class="paper-diagram"/></a>
+  <figcaption><a href={diagram}>{t("SeMoCo architecture · Full resolution","SeMoCo 模型架构 · 查看原图")} ↗</a> · <a href={site+"#method"}>{t("Project page","项目主页")} ↗</a></figcaption>
+</figure>
+<div class="articlebody">
 <p>{t("“Step sideways, spread your arms and turn.” Two dancers can follow that sentence perfectly and still choose different strides, arm paths and timing. Which decisions can a motion model make from the text alone?","“向旁边迈步，展开双臂，然后转身。”两个人都能准确地照做，步幅、手臂轨迹和转身时机却各有不同。只凭这句话，模型能确定动作的哪些部分？")}</p>
 <p>{t("SeMoCo gives the two decisions different representations. A sequence of discrete tokens describes how the action unfolds. A continuous motion representation fills in the physical details. In BehaviorGPT, the motion branch draws on SeMoCo’s tokenizer and pretrained backbone. Here we use the standalone text-to-motion model to see how they work.","SeMoCo 用两种表征处理这两个问题。离散的语义词元描述动作如何展开，连续的运动学表征补充具体细节。BehaviorGPT 的动作分支复用了 SeMoCo 的分词器和预训练骨干。下面以独立的文本生成动作模型为例，看看它们如何工作。")}</p>
 <h2>{t("One codec, two streams","一个编解码器，两路表征")}</h2>
@@ -37,10 +44,50 @@ const stages=en?["Predict semantic tokens in time order","Generate six body-part
   <li><b>{t("Learn the semantic prior. ","训练语义先验。")}</b>{t("Use each recorded sequence as a source of next-token targets. The model learns how the next action depends on the caption, duration and preceding tokens. The HumanML3D recipe averages four checkpoints before the next stage.","用记录下来的语义序列构造下一词元预测目标，学习动作如何随文本、时长和已有词元展开。HumanML3D 配方在进入下一阶段前对四个检查点的权重取平均。")}</li>
   <li><b>{t("Train the conditional flow. ","训练条件流。")}</b>{t("Flow matching teaches a velocity field that moves noise toward the recorded kinematic features. On HumanML3D, a short second phase uses the frozen semantic prior. The Ω-MotionVerse recipe instead initializes the flow from a pretrained temporal backbone.","流匹配学习一个速度场，引导噪声逐步接近真实动作的运动学特征。HumanML3D 配方在基础训练后还结合冻结的语义先验做短程续训。Ω-MotionVerse 配方则从预训练的时序骨干初始化流模型。")}</li>
 </ol>
+<h2>{t("Scale and text-to-motion evaluation","预训练规模与文本生成动作评测")}</h2>
+<p>{t("On Ω-MotionVerse (50 fps), we pretrain the causal Transformer autoregressively on 1,006 hours of motion sequences before post-training on roughly 910K text–motion pairs—alongside Audio-to-Motion and Video-to-Motion post-training when adapting the backbone into BehaviorGPT’s shared Action Expert. We evaluate text-to-motion generation on both Ω-MotionVerse and the 20 fps HumanML3D benchmark.","在 Ω-MotionVerse（50 fps）上，我们先用 1,006 小时动作序列自回归预训练因果 Transformer，再用约 91 万组文本-动作配对样本开展后训练；将其接入 BehaviorGPT 的共享 Action Expert 时，还同步进行 Audio-to-Motion 与 Video-to-Motion 后训练。我们在 Ω-MotionVerse 与 20 fps 的 HumanML3D 标准基准上评测文本生成动作表现。")}</p>
+<div class="table-wrap">
+  <table class="benchmarks">
+    <thead>
+      <tr>
+        <th>{t("Benchmark","评测集")}</th>
+        <th>{t("Rate","帧率")}</th>
+        <th>FID ↓</th>
+        <th>R@1 ↑</th>
+        <th>R@2 ↑</th>
+        <th>MM-Dist ↓</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Ω-MotionVerse</th>
+        <td>50 fps</td>
+        <td>0.0124</td>
+        <td>73.25%</td>
+        <td>81.43%</td>
+        <td>0.963</td>
+      </tr>
+      <tr>
+        <th scope="row">HumanML3D</th>
+        <td>20 fps</td>
+        <td>0.0327</td>
+        <td>55.61%</td>
+        <td>74.73%</td>
+        <td>2.750</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+<p>{t("Decoupling the two streams lets each stage optimize for its own role: retrieval-distilled semantic tokens keep R-Precision and multimodal alignment strong without forcing the autoregressive prior to predict high-frequency joint residuals, while seven-level RVQ and body-structured flow matching preserve low FID reconstruction and generation fidelity.","两路表征解耦后，各阶段可以专注于各自的目标：经检索蒸馏的语义词元无需在自回归先验中拟合高频关节残差，因而能保持更高的检索匹配度（R@1 / R@2）与多模态对齐；七级 RVQ 与分部位流匹配则负责恢复细腻的运动学分布（更低的 FID）。")}</p>
 <p><a href="https://github.com/OMEGA-i/SeMoCo/blob/main/docs/TRAINING.md">{t("Training recipes","训练配方")} ↗</a> · <a href={site+"#results"}>{t("Benchmarks","评测结果")} ↗</a> · <a href={site+"#gallery"}>{t("Motion gallery","动作样例")} ↗</a></p>
 <aside>{t("Version note. ","版本说明。")}<a href="https://arxiv.org/abs/2608.24334v2">{t("The paper (v2)","论文 v2")}</a>{t(" describes a depth decoder that predicts residual codes one level at a time. This report follows the body-structured flow generator in the "," 描述的深度解码器逐级预测残差编码。本文采用 ")}<a href={site+"#method"}>{t("project page","项目页")}</a>{t(" and "," 与 ")}<a href="https://github.com/OMEGA-i/SeMoCo">{t("released code","公开代码")}</a>{t(". The seven RVQ levels belong to the codec. They are distinct from the flow sampler’s 32 steps."," 中的分部位流匹配生成器。七级 RVQ 属于编解码器，与流模型的 32 步采样是两个概念。")}</aside>
+<section id="demo">
+<DancePlayer lang={Astro.props.lang} />
+</section>
+<slot />
+</div>
 <script>
-  import "../../semocoFlow";
+  import "../../motion/semoco";
 </script>
 <style>
 
@@ -58,5 +105,10 @@ const stages=en?["Predict semantic tokens in time order","Generate six body-part
 .controls button{border:1px solid var(--rule);background:var(--paper);color:var(--fg);padding:8px 12px;border-radius:6px;cursor:pointer}
 [data-label]{font:500 14px/1.5 var(--mono);color:var(--accent);margin-top:12px;min-height:3em}
 li{margin-bottom:14px;line-height:1.7}ol{padding-left:1.35em}
+.table-wrap{margin:20px 0;overflow-x:auto}
+.benchmarks{width:100%;border-collapse:collapse;font-size:clamp(13px,2vw,15.5px);font-variant-numeric:tabular-nums}
+.benchmarks :is(th,td){padding:11px 6px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.benchmarks :is(th:first-child){text-align:left}
+.benchmarks thead{color:var(--muted);font:600 12px/1.4 var(--mono)}
 aside{color:var(--muted);border-left:3px solid var(--accent);padding-left:16px;font-size:15px;line-height:1.65;margin-top:30px}
 </style>

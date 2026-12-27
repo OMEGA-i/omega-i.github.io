@@ -19,12 +19,12 @@ for (const lang of ["en", "zh"]) {
   });
 }
 
-test("Omni Thinker shows both stages and interactive diagrams in one report", async ({page})=>{
+test("Omni Thinker shows all three stages and interactive diagrams in one report", async ({page})=>{
   for (const lang of ["en","zh"]) {
     await page.setViewportSize({width:375,height:812});
     await page.goto(`/${lang}/reports/omni-thinker/`);
-    await expect(page.locator(".articlebody section")).toHaveCount(2);
-    await expect(page.locator("[data-scheme]")).toHaveCount(4);
+    await expect(page.locator(".articlebody section")).toHaveCount(3);
+    await expect(page.locator("[data-scheme]")).toHaveCount(5);
     for (const n of [1,3,2]) {
       await page.locator(`[data-scheme=loop] [data-count="${n}"]`).click();
       await expect(page.locator("[data-pass]:visible")).toHaveCount(n);
@@ -35,6 +35,10 @@ test("Omni Thinker shows both stages and interactive diagrams in one report", as
       const slider=page.locator("[data-scheme=verify] input");
       await slider.press("End");
       await expect(page.locator(".miss:visible")).toHaveCount(n);
+    }
+    for (const n of [1,0]) {
+      await page.locator(`[data-scheme=coc] [data-count="${n}"]`).click();
+      await expect(page.locator(`[data-coc="${n}"]`)).toBeVisible();
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
   }
@@ -69,7 +73,7 @@ test("Report 03 connects the Thinker to SeMoCo and synchronizes the film",async(
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
     await page.locator(".sequence a").last().click();
-    await expect(page).toHaveURL(new RegExp("/blog/codec-and-generation/$"));
+    await expect(page).toHaveURL(new RegExp("/reports/semoco/$"));
   }
 });
 
@@ -100,7 +104,7 @@ test("generator animation routes intent to three branches and camera history to 
 test("SeMoCo plans tokens before updating all six tracks",async({page})=>{
   for(const lang of ["zh","en"]){
     await page.setViewportSize({width:375,height:812});
-    await page.goto(`/${lang}/blog/codec-and-generation/`);
+    await page.goto(`/${lang}/reports/semoco/`);
     const fig=page.locator("[data-flow-demo]");
     const slider=fig.locator("input");
     await slider.press("Home");
@@ -112,7 +116,37 @@ test("SeMoCo plans tokens before updating all six tracks",async({page})=>{
     await expect(fig.locator("[data-part][d]")).toHaveCount(6);
     await slider.press("End");
     await expect(fig.locator(".decode.on")).toBeVisible();
+    await expect(page.locator(".breadcrumb")).toContainText("04 ·");
+    await expect(page.locator("table.benchmarks tbody tr")).toHaveCount(2);
+    await expect(page.locator("table.benchmarks")).toContainText("0.0124");
+    await expect(page.locator("table.benchmarks")).toContainText("0.0327");
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
+  }
+});
+
+test("Ω-Tracker and Ω-Playground present cross-embodiment results and close the series loop", async ({page})=>{
+  for (const lang of ["en","zh"]) {
+    await page.setViewportSize({width:375,height:812});
+    await page.goto(`/${lang}/reports/omega-tracker/`);
+    await expect(page.locator(".breadcrumb")).toContainText("06 ·");
+    await expect(page.locator("table.courses tbody tr")).toHaveCount(4);
+    const trackerFilm = page.locator("[data-physical-film]");
+    await expect(trackerFilm.locator("[data-shot]")).toHaveCount(4);
+    await trackerFilm.locator("[data-shot]").nth(2).click();
+    await expect(trackerFilm.locator("[data-shot]").nth(2)).toHaveAttribute("aria-pressed","true");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
+    await page.locator(".sequence a").last().click();
+    await expect(page).toHaveURL(new RegExp(`/${lang}/reports/omega-playground/$`));
+    await expect(page.locator(".breadcrumb")).toContainText("07 ·");
+    await expect(page.locator("table.runs tbody tr")).toHaveCount(2);
+    const patrolFilm = page.locator("[data-physical-film]");
+    await expect(patrolFilm.locator("[data-shot]")).toHaveCount(4);
+    await patrolFilm.locator("[data-shot]").nth(1).click();
+    await expect(patrolFilm.locator("[data-shot]").nth(1)).toHaveAttribute("aria-pressed","true");
+    await expect(page.locator("#flywheel")).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);
+    await page.locator(".sequence .seq-left a").last().click();
+    await expect(page).toHaveURL(new RegExp(`/${lang}/reports/omega-tracker/$`));
   }
 });
 

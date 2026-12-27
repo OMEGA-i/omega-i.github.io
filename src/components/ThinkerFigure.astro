@@ -1,20 +1,22 @@
 ---
 import type { Lang } from "../content";
-const {lang,kind}=Astro.props as {lang:Lang,kind:"loop"|"gate"|"draft"|"verify"};
+const {lang,kind}=Astro.props as {lang:Lang,kind:"loop"|"gate"|"draft"|"verify"|"coc"};
 const t=(en:string,zh:string)=>lang==="en"?en:zh;
 const labels={
  loop:t("Shared weights, distinct memory","共享权重，分轮记忆"),
  gate:t("Inside a repeated layer","循环层内部"),
  draft:t("From three depths to one proposal","三层特征，一次提议"),
- verify:t("Which words survive verification?","哪些词能通过验证？")
+ verify:t("Which words survive verification?","哪些词能通过验证？"),
+ coc:t("From scene cues to a rerouted plan","从场景线索到改道意图")
 };
 
 ---
 <figure class="scheme" data-scheme={kind}>
   <div class="panel" data-lang={lang}>
-    <div class="bar"><b>{["loop","draft"].includes(kind)?"01":"02"} / {labels[kind]}</b>
+    <div class="bar"><b>{kind==="coc"?"03":["loop","draft"].includes(kind)?"01":"02"} / {labels[kind]}</b>
       {kind==="loop" && <div class="choices">{[1,2,3].map(n=><button type="button" data-count={n} aria-pressed={n===2}>{n} {t(n===1?"pass":"passes","轮")}</button>)}</div>}
       {kind==="verify" && <div class="choices">{[t("Match","匹配"),t("Correction","纠正")].map((l,i)=><button type="button" data-count={i} aria-pressed={i===1}>{l}</button>)}</div>}
+      {kind==="coc" && <div class="choices">{[t("Redirect","途中改道"),t("Follow-up","上下文调灯")].map((l,i)=><button type="button" data-count={i} aria-pressed={i===0}>{l}</button>)}</div>}
     </div>
     <div class="stage">
     {kind==="loop" && <div class="diagram">
@@ -53,6 +55,26 @@ const labels={
         <p>{miss?t("The target selects “sofa”. Discard the remaining draft and resume from the corrected prefix.","目标模型选择 sofa，丢弃后续草稿，从修正后的前缀继续。"):t("All four candidates agree. The target can also supply the next token.","四个候选全部匹配，目标模型还可给出下一个词元。")}</p>
       </div>)}
     </div>}
+    {kind==="coc" && <>
+      <div class="diagram" data-coc="0">
+        <div class="pair"><div class="box">{t("Ego view · sofa & low table","第一视角 · 沙发与茶几")}</div><div class="box">{t("“Leave it by the sofa”","“改放到沙发旁边吧”")}</div></div>
+        <div class="arrow">↓</div>
+        <div class="core">{t("Alpamayo 2 Edge · CoC trace (post-training teacher)","Alpamayo 2 Edge · 因果链监督（后训练教师）")}</div>
+        <div class="arrow">↓</div>
+        <div class="box">{t("Keep bimanual book grip · clear table · target sofa side table","保持双手托书 · 绕开茶几净空 · 锁定沙发旁边桌")}</div>
+        <div class="arrow">↓</div>
+        <div class="pair"><div class="box">{t("Reply · “By the sofa. Got it.”","回应 · “放在沙发旁，明白了。”")}</div><div class="box">{t("Intent · reroute + queue lamp","意图 · 转向边桌并衔接开灯")}</div></div>
+      </div>
+      <div class="diagram" data-coc="1" hidden>
+        <div class="pair"><div class="box">{t("Ego view · lit lamp & placed book","第一视角 · 已亮台灯与放好的书")}</div><div class="box">{t("“A little softer.”","“再暗一点。”")}</div></div>
+        <div class="arrow">↓</div>
+        <div class="core">{t("Alpamayo 2 Edge · CoC trace (post-training teacher)","Alpamayo 2 Edge · 因果链监督（后训练教师）")}</div>
+        <div class="arrow">↓</div>
+        <div class="box">{t("Bind request to prior lamp turn · hold stance · lower brightness","关联上一轮台灯语境 · 保持站姿稳定 · 调低灯光亮度")}</div>
+        <div class="arrow">↓</div>
+        <div class="pair"><div class="box">{t("Reply · “Better?”","回应 · “这样好些吗？”")}</div><div class="box">{t("Intent · adjust dimmer in place","意图 · 原地精细调光并等待确认")}</div></div>
+      </div>
+    </>}
     <svg class="signals" aria-hidden="true"></svg>
     </div>
     <div class="transport" hidden>
@@ -66,11 +88,12 @@ const labels={
     loop:t("Dashed lines carry x into later passes. Solid lines carry the previous result. Each pass shares θ and keeps its own attention cache.","虚线把原始输入 x 送至后续各轮，实线传递计算结果。每轮复用权重 θ，分别保存注意力缓存。"),
     gate:t("Both output projections start at zero. Initially the gate passes h through unchanged. The symbol ⊙ means elementwise multiplication.","两路输出投影以零初始化，起初门控原样传递 h。⊙ 表示逐元素相乘。"),
     draft:t("EAGLE-3 feature fusion, redrawn from §3.1 of the paper. Here d is the target hidden width.","依据 EAGLE-3 论文第 3.1 节重绘。d 为目标模型的隐藏维度。"),
-    verify:t("Illustrative single path with word-sized units. Actual token boundaries depend on the tokenizer.","单路径示意，按单词展示。实际词元边界取决于分词器。")
+    verify:t("Illustrative single path with word-sized units. Actual token boundaries depend on the tokenizer.","单路径示意，按单词展示。实际词元边界取决于分词器。"),
+    coc:t("Alpamayo 2 Edge supplies Chain-of-Causation supervision during post-training only. At deployment, Omni Thinker produces the reply and action intent directly.","Alpamayo 2 Edge 仅在后训练阶段提供因果链（CoC）蒸馏监督；部署时由 Omni Thinker 直接输出口头回应与行动意图。")
   }[kind]}</figcaption>
 </figure>
 <script>
-  import "../thinkerMotion";
+  import "../motion/thinker";
 </script>
 <style>
 .panel{padding:clamp(14px,3vw,28px);background:var(--tint);border:1px solid var(--rule);border-radius:16px;font-size:15px}

@@ -9,6 +9,7 @@ const beats=[
   {time:42,title:t("Adjust","调整亮度"),speech:t("“Better?”","“这样好些吗？”"),motion:t("Adjust the lamp before asking for feedback.","先调节台灯，再询问用户。"),scene:t("The lamp dims while the book stays on the table.","灯光变暗，书仍留在桌上。")}
 ];
 ---
+<div class="articlebody">
 <p>{t("“By the sofa. Got it.” Imagine hearing that reply while watching the humanoid walk straight past the sofa. Each word could sound right, and the gait could look natural, yet the behavior would still be wrong.","“放在沙发旁，明白了。”如果说完这句话，人形机器人却径直走过了沙发，即使发音清晰、步态自然，整个行为依然是错的。")}</p>
 <p>{t("Omni Thinker produces a unified intent from vision, speech and dialogue history. All three generators receive that same intent in parallel. The video generator also receives recent frames directly from the humanoid’s camera.","Omni Thinker 综合视觉、语音与对话历史，形成统一意图（Unified Intent）。语音、动作和视频生成器并行接收同一份意图。视频生成器还通过旁路直接接收机器人第一视角相机的历史画面。")}</p>
 <figure class="example" data-example>
@@ -66,6 +67,7 @@ const beats=[
   <h3>02　{t("Motion","动作生成")} · SeMoCo</h3>
   <p>{t("We reuse SeMoCo’s motion tokenizer and pretrained backbone. A shared Action Expert predicts semantic motion tokens for interaction, navigation and manipulation. Body-structured flow matching recovers the movement details, producing a whole-body reference for the controller to track.","我们复用 SeMoCo 的动作分词器和预训练骨干网络，由共享的 Action Expert 为交互、导航和操作预测语义动作词元。分部位流匹配还原运动细节，形成供全身控制器跟踪的参考动作。")}</p>
   <p>{t("A change of destination calls for a change in heading. The hands still need to support the book. This is why we want the motion generator to consider the whole body even when the instruction changes only one part of the task.","改换目的地需要调整行进方向，双手却仍要托住书。因此，即使新指令只改变任务的一部分，动作生成器仍需要同时考虑全身。")}</p>
+  <p>{t("To ground that shared Action Expert across modalities, we pretrain the causal backbone autoregressively on 1,006 hours of motion in Ω-MotionVerse, then post-train on roughly 910K text–motion pairs alongside Audio-to-Motion and Video-to-Motion tasks so gesture timing and spatial adjustments align with speech rhythm and visual context.","为了让共享的 Action Expert 同时理解语言、声音节奏与视觉语境，我们首先在 Ω-MotionVerse 的 1,006 小时动作序列上自回归预训练因果骨干网络，随后在约 91 万组文本-动作配对样本上后训练，并同步开展 Audio-to-Motion 与 Video-to-Motion 后训练。")}</p>
 </section>
 <section>
   <h3>03　{t("Video","视频生成")} · Cosmos 3 Edge</h3>
@@ -81,8 +83,10 @@ const beats=[
   <li><strong>{t("Physical outcome. ","物理结果一致。")}</strong>{t("Compare the predicted first-person frames with later observations from the same camera, then check the body state. A turn can be correct even if the book slips. Check both the destination and whether the book remains supported until placement.","将预测的第一视角画面与同一台相机随后拍到的实际画面对齐，再结合机身状态检查结果。即使转向正确，书也可能滑落，因此要同时检查是否抵达目的地，以及书在放下前是否始终被托住。")}</li>
 </ol>
 <p>{t("These checks describe an evaluation protocol. The next report looks inside the motion branch and asks which details SeMoCo must preserve to generate a movement from its meaning.","以上是评估一致性的方法。下一篇将深入动作分支，讨论 SeMoCo 从动作含义生成具体动作时，需要保留哪些细节。")}</p>
+<slot />
+</div>
 <script>
-  import "../../generatorMotion";
+  import "../../motion/generators";
   for (const root of document.querySelectorAll("[data-example]")) {
     const video = root.querySelector("video")!;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-time]")];

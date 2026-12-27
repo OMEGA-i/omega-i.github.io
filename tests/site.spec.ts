@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("home, direct project links and persistent bilingual navigation", async ({
+test("home, report links and persistent bilingual navigation", async ({
   page,
 }) => {
   for (const lang of ["en", "zh"]) {
@@ -21,13 +21,13 @@ test("home, direct project links and persistent bilingual navigation", async ({
       await expect.poll(() => cover.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     }
     for (const slug of ["semoco"]) {
-      const response = await page.goto("/" + lang + "/projects/" + slug + "/");
+      const response = await page.goto("/" + lang + "/reports/" + slug + "/");
       expect(response?.status()).toBe(200);
       await expect(page.locator("h1")).toBeVisible();
     }
   }
   await page.locator(".locale").click();
-  await expect(page).toHaveURL(/\/en\/projects\/semoco\/$/);
+  await expect(page).toHaveURL(/\/en\/reports\/semoco\/$/);
   await page.goto("/");
   await expect(page).toHaveURL(/\/en\/$/);
   await page.locator(".theme").click();
@@ -51,11 +51,11 @@ test("mobile offline from the lab and without WebGPU", async ({
   );
   for (const path of [
     "/zh/",
+    "/zh/reports/behaviorgpt/",
+    "/zh/reports/semoco/",
     "/zh/reports/omega-steer/",
     "/zh/reports/omega-tracker/",
-
-    "/zh/projects/semoco/",
-    "/zh/blog/simulation-data/",
+    "/zh/reports/omega-playground/",
   ]) {
     await page.goto(path);
     expect(
@@ -69,8 +69,8 @@ test("mobile offline from the lab and without WebGPU", async ({
 });
 
 test("SeMoCo offers two generated dance prompts", async ({page}) => {
-  await page.goto("/en/projects/semoco/");
+  await page.goto("/en/reports/semoco/");
   await page.getByRole("button", {name:"Side steps and a turn"}).click();
-  await expect(page.locator(".semstage video")).toHaveAttribute("src",/^\/phrases\/g1\/dance\.mp4\?v=[0-9a-f]{12}$/);
+  await expect(page.locator(".semstage video")).toHaveAttribute("src",/^\/semoco\/g1\/dance\.mp4\?v=[0-9a-f]{12}$/);
   await expect(page.locator("[data-prompt]")).toContainText("spins around");
 });

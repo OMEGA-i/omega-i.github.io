@@ -77,42 +77,6 @@ export const behaviorGpt = {
       ]
     }
   ],
-  metrics: [
-    {
-      value: "1,006 h",
-      label: ["Ω-MotionVerse Pretraining", "Ω-MotionVerse 预训练规模"],
-      detail: [
-        "Causal Transformer autoregressive motion pretraining",
-        "因果 Transformer 自回归动作序列预训练",
-      ],
-    },
-    {
-      value: "~910K",
-      label: ["Text–motion pairs", "文本与动作配对样本"],
-      detail: [
-        "Text-to-motion post-training",
-        "文本动作对，同步开展 Audio / Video-to-Motion 后训练",
-      ],
-    },
-    {
-      value: "0.0124",
-      label: ["Ω-MotionVerse FID", "Ω-MotionVerse FID"],
-      detail: ["R@1 73.25% · R@2 81.43% · MM-Dist 0.963", "R@1 73.25% · R@2 81.43% · MM-Dist 0.963"],
-    },
-    {
-      value: "0.0327",
-      label: ["HumanML3D FID", "HumanML3D FID"],
-      detail: ["R@1 55.61% · R@2 74.73% · MM-Dist 2.750", "R@1 55.61% · R@2 74.73% · MM-Dist 2.750"],
-    },
-    {
-      value: "G1 · A3",
-      label: ["Cross-Embodiment & Real G1", "跨本体迁移与真机验证"],
-      detail: [
-        "Unified retargeting, RL tracking & G1 hardware validation",
-        "动作重定向、物理跟踪抗扰与 Unitree G1 真机验证",
-      ],
-    },
-  ],
   pillars: [
     {
       step: "01",
@@ -143,68 +107,8 @@ export const behaviorGpt = {
       title: ["Closed-loop simulation", "闭环仿真"],
       subtitle: ["How did the movement change the scene?", "动作如何改变下一刻的观测？"],
       summary: ["In Ω-Playground, each step changes the simulated camera view and body state. If a turn runs wide, the measured position and heading inform the next steering command.", "在 Ω-Playground 中，每一步都会改变相机视野和机身状态。如果转弯半径偏大，系统就能根据实测位置和朝向修正下一步的转向指令。"],
-      link: "blog/simulation-data/",
+      link: "reports/omega-playground/",
       linkLabel: ["Report 07 · Ω-Playground", "报告 07 · Ω-Playground"],
     },
   ],
-  companionRepos: [
-    {
-      name: "UMR",
-      role: ["Unified Motion Retargeting", "统一动作重定向"],
-      description: [
-        "Maps human SMPL-X motion sequences onto G1, H2 and A3 skeletons for cross-embodiment training and deployment.",
-        "将人体 SMPL-X 动作序列统一重定向至 G1、H2、A3 等人形本体骨骼。",
-      ],
-      url: "https://github.com/OMEGA-i/UMR",
-    },
-    {
-      name: "MotionViewer",
-      role: ["Motion Visualization Utility", "动作可视化工具"],
-      description: [
-        "Lightweight inspection tool for comparing human and retargeted robot motion clips across datasets and checkpoints.",
-        "轻量化动作审阅工具，用于比对不同数据集与模型检查点的人体及机器人动作。",
-      ],
-      url: "https://github.com/OMEGA-i/MotionViewer",
-    },
-    {
-      name: "SeMoCo-Page",
-      role: ["SeMoCo Paper Companion", "SeMoCo 论文主页"],
-      description: [
-        "Dedicated project page for SeMoCo (arXiv:2608.24334) featuring paper figures, qualitative galleries and citations.",
-        "SeMoCo（arXiv:2608.24334）独立论文主页，汇总图表、定性生成结果与引用信息。",
-      ],
-      url: "https://omega-i.github.io/SeMoCo-Page/",
-    },
-  ],
 } as const;
-
-export const projects = [
-  {
-    id: "semoco",
-    layer: "01",
-    name: "SeMoCo",
-    cover: "/phrases/g1/rhythm.webp",
-    repo: "https://github.com/OMEGA-i/SeMoCo",
-    alt: [
-      "Unitree G1 replaying a text-generated dance",
-      "宇树 G1 演绎由文字生成的舞步",
-    ],
-    topic: ["Motion backbone · 7-level RVQ & flow", "动作主干 · 7 级 RVQ 与流匹配"],
-    description: [
-      "BehaviorGPT's motion backbone: decouples retrieval-distilled semantics from 7-level RVQ kinematics with body-structured flow matching.",
-      "BehaviorGPT 的动作生成主干：将检索蒸馏的动作语义与 7 级残差量化运动学细节解耦，采用分部位流匹配生成全身动作。",
-    ],
-  },
-] as const;
-
-export const semoco = {
-  unifiedRepo: "https://github.com/OMEGA-i/SeMoCo",
-  inference: "https://github.com/OMEGA-i/SeMoCo/blob/main/docs/INFERENCE.md",
-  models: "https://huggingface.co/poisonousID/SeMoCo",
-  paper: "https://arxiv.org/abs/2608.24334",
-};
-
-export const noteTitle: Copy = [
-  "Where does G1 lose ground on a diagonal step?",
-  "斜向行走时，G1 的跟踪偏差出在哪里？",
-];

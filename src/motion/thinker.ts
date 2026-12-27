@@ -33,12 +33,13 @@ function mountDiagram(root: HTMLElement) {
         result.length === 3 ? t("Reject “table” and discard the suffix","拒绝 table，丢弃后续草稿") : t("All candidates match","候选全部匹配"),
         t("Commit the verified prefix","提交已确认的前缀")];
     } else {
-      rows = all(".diagram > .box, .diagram > .core, .diagram > .pair, [data-pass]:not([hidden]) .lane")
+      rows = all(".diagram:not([hidden]) > .box, .diagram:not([hidden]) > .core, .diagram:not([hidden]) > .pair, [data-pass]:not([hidden]) .lane")
         .map(el=>el.matches(".pair") ? Array.from(el.children) as HTMLElement[] : [el]);
       if (kind==="loop") labels=[t("Save the common input x","保存公共输入 x"),
         ...rows.slice(1,-1).map((_,i)=>t("Apply θ · write KV ","复用 θ · 写入缓存 KV ")+(i+1)),
         t("Compute the next-token distribution","计算下一词元的概率分布")];
       else if (kind==="gate") labels=[t("Read h and m","读取 h 和 m"),t("Project the joint features","投影联合特征"),t("Compute both channel weights","计算两路通道权重"),t("Combine the two signals","融合两路信号")];
+      else if (kind==="coc") labels=[t("Read ego scene cues & spoken turn","读取第一视角画面与口头指令"),t("Supervise causal chain (Alpamayo 2 Edge · training)","提供空间因果链监督（Alpamayo 2 Edge · 训练期）"),t("Distill constraint & route rationale into Omni Thinker","将身体约束与路径因果内化至 Omni Thinker"),t("Emit coordinated reply & action intent","联合输出口头回应与行动意图")];
       else labels=[t("Read three feature levels","读取三层特征"),t("Fuse the target features","融合目标模型特征"),t("Add token context","加入词元上下文"),t("Propose a token and reuse the draft state","提出候选词元，复用草稿状态")];
     }
     draw();
@@ -134,6 +135,7 @@ function mountDiagram(root: HTMLElement) {
     options.forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
     all("[data-pass]").forEach(el=>el.hidden=Number(el.dataset.pass)>n);
     all("[data-case]").forEach(el=>el.hidden=Number(el.dataset.case)!==n);
+    all("[data-coc]").forEach(el=>el.hidden=Number(el.dataset.coc)!==n);
     time=running?0:.99; setup(); sync();
   };
   play.onclick=()=>{running=!running;sync()};
