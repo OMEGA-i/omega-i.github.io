@@ -18,8 +18,8 @@ test("all seven reports share one unified URL pattern across both languages", as
     await expect(page.locator("#inspection .moments a")).toHaveCount(3);
     await expect(page.locator(".articlebody details")).toHaveCount(0);
   }
-  for (const legacy of ["/en/blog/", "/en/projects/semoco/", "/en/reports/joystick/", "/en/reports/supermimickit/"]) {
-    expect((await page.goto(legacy))?.status()).toBe(404);
+  for (const invalid of ["/en/reports/unknown/", "/zh/reports/unknown/"]) {
+    expect((await page.goto(invalid))?.status()).toBe(404);
   }
 });
 

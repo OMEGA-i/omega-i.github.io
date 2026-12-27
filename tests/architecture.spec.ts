@@ -160,7 +160,7 @@ test("Ω-Steer report links to one standalone demo",async({page})=>{
       await expect.poll(()=>film.locator("video").evaluate(v=>Math.floor(v.currentTime/2.4))).toBe(i);
     }
     await expect.poll(()=>film.locator("video").evaluate(v=>v.duration)).toBe(12);
-    await expect(page.locator("[data-walk],[data-joystick]")).toHaveCount(0);
+    await expect(page.locator("[data-walk],[data-steer]")).toHaveCount(0);
     const target="https://omega-i.github.io/OmegaSteer/"+(lang==="zh"?"zh/":"");
     await expect(page.locator('a[href="'+target+'"]')).toHaveCount(1);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
