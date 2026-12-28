@@ -4,10 +4,10 @@ const {lang,patrol=false}=Astro.props;
 const t=(en:string,zh:string)=>lang==="en"?en:zh;
 const repo=patrol?"OmegaPlayground":"OmegaTracker";
 const folder=patrol?"/omega-playground/studio":"/omega-tracker/studio";
-const shotSpan=patrol?3.2:3.0;
+const shotSpan=patrol?3.2:4.0;
 const shots=patrol
-  ?[t("Inbound turn","收货口转向"),t("Inventory aisle","进入库存通道"),t("Station dwell","库位停留核验"),t("A3 patrol","A3 跨本体巡检")]
-  :[t("G1 · Step & turn","G1 · 迈步转向"),t("G1 · Walk & stop","G1 · 直行停步"),t("A3 · Step & turn","A3 · 转向跟踪"),t("A3 · Walk & stop","A3 · 直行停步")];
+  ?[t("Inbound & corner","收货口出站转向"),t("High-bay aisle","东侧高架巷道"),t("Inventory dwell","立体库驻留核验"),t("A3 ring patrol","A3 跨本体环巡")]
+  :[t("G1 · LaFAN dance","G1 · LaFAN 舞蹈"),t("A3 · LaFAN dance","A3 · LaFAN 舞蹈"),t("H2 · LaFAN dance","H2 · LaFAN 舞蹈")];
 const stages=patrol
   ?[["01",t("Observe","观测")],["02",t("Plan","规划")],["03",t("Track","跟踪")],["04",t("Measure","测量")]]
   :[["25 Hz",t("Reference","参考动作")],["50 Hz",t("Policy","跟踪策略")],["200 Hz",t("Physics","物理仿真")],["50 Hz",t("Feedback","状态反馈")]];
@@ -25,7 +25,7 @@ const courses=[
     controls
     preload="metadata"
     poster={mediaUrl(folder+".webp")}
-    aria-label={patrol ? t("Ω-Playground · four closed-loop patrol views","Ω-Playground · 四组闭环巡检与第一视角观测") : t("Ω-Tracker · four cross-embodiment tracking trials","Ω-Tracker · 四组跨本体物理跟踪与参考虚影对照")}
+    aria-label={patrol ? t("Ω-Playground · four closed-loop patrol views","Ω-Playground · 四组闭环巡检与第一视角观测") : t("Ω-Tracker · LaFAN dance tracking across three humanoids","Ω-Tracker · 三种人形本体 LaFAN 舞蹈物理跟踪与参考虚影对照")}
   >
     <source media="(max-width:720px)" src={mediaUrl(folder+"-720.mp4")} type="video/mp4"/>
     <source src={mediaUrl(folder+".mp4")} type="video/mp4"/>
@@ -34,7 +34,7 @@ const courses=[
     {shots.map((name,i)=><button type="button" data-shot={i} aria-pressed={i===0}>{name}</button>)}
   </div>
   <figcaption>
-    <span>{patrol?t("Synchronized 3rd-person view, top-down route radar and 25 Hz onboard head camera.","同步展示第三人称场景、俯视路线雷达与 25 Hz 第一视角相机画面。"):t("Solid body shows 50 Hz RL tracking in 200 Hz MuJoCo; translucent ghost shows the 25 Hz reference.","实体为 200 Hz MuJoCo 中的 50 Hz 策略实测姿态，半透明青色虚影为 25 Hz 参考目标。")}</span>
+    <span>{patrol?t("Synchronized 3rd-person view, top-down route radar and 25 Hz onboard head camera.","同步展示第三人称场景、俯视路线雷达与 25 Hz 第一视角相机画面。"):t("LaFAN dance across Unitree G1, Agibot A3 and Unitree H2: solid body shows 50 Hz RL tracking in 200 Hz MuJoCo; translucent ghost shows the 50 Hz reference.","Unitree G1、Agibot A3 与 Unitree H2 跟踪 LaFAN 舞蹈：实体为 200 Hz MuJoCo 中的 50 Hz 策略实测姿态，半透明青色虚影为 50 Hz 参考动作。")}</span>
     <a href={"https://omega-i.github.io/"+repo+"/"+(lang==="zh"?"zh/":"")}>{t("Open interactive studio","打开交互实验台")} ↗</a>
   </figcaption>
 </figure>

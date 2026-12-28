@@ -131,7 +131,7 @@ test("Ω-Tracker and Ω-Playground present cross-embodiment results and close th
     await expect(page.locator(".breadcrumb")).toContainText("06 ·");
     await expect(page.locator("table.courses tbody tr")).toHaveCount(4);
     const trackerFilm = page.locator("[data-physical-film]");
-    await expect(trackerFilm.locator("[data-shot]")).toHaveCount(4);
+    await expect(trackerFilm.locator("[data-shot]")).toHaveCount(3);
     await trackerFilm.locator("[data-shot]").nth(2).click();
     await expect(trackerFilm.locator("[data-shot]").nth(2)).toHaveAttribute("aria-pressed","true");
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(375);

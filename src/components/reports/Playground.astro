@@ -6,21 +6,21 @@ const en = lang === "en";
 const t = (a: string, b: string) => (en ? a : b);
 const demo = `https://omega-i.github.io/OmegaPlayground/${en ? "" : "zh/"}`;
 const moments = [
-  [10.54, t("The command changes", "下达转向指令"), t("Inbound dwell is complete. The next target is the side aisle.", "收货口停留完成，下一个目标切换到侧通道。")],
-  [10.8, t("The body responds", "机身开始响应"), t("Pelvis yaw has moved 10° from its heading at departure.", "相对出站朝向，骨盆角度首次变化超过 10°。")],
-  [20.76, t("Entering the inventory aisle", "进入库存区通道"), t("The measured path reaches the waypoint in the inventory aisle.", "实测轨迹到达通往库存区的途经点。")],
+  [13.78, t("Inbound gate complete", "收货口驻留完成"), t("3 s dwell complete along the main avenue; heading advances north.", "西侧主干道收货口 3 秒驻留完成，继续北行前往转角。")],
+  [22.36, t("90° corner into dispatch", "90° 右转进入北通道"), t("Smooth clockwise turn onto the north dispatch corridor.", "沿顺时针环线在西北转角平顺右转，进入北侧发货复核走廊。")],
+  [44.18, t("Entering high-bay aisle", "进入东侧高架巷道"), t("Turning south through the double-sided pallet rack aisle.", "转入东侧双排高架货架巷道，全程保持零货架接触。")],
 ] as const;
 const runs = [
-  ["Unitree G1", "10.54 s", "31.66 s", "60.04 s", "0 / 3,003"],
-  ["Agibot A3", "10.00 s", "30.26 s", "57.84 s", "0 / 2,893"],
+  ["Unitree G1", "13.78 s", "75.56 s", "88.32 s", "0 / 4,417"],
+  ["Agibot A3", "13.24 s", "70.18 s", "82.30 s", "0 / 4,116"],
 ];
 ---
 <Physical lang={lang} patrol>
   <section id="inspection">
-    <h2>{t("One example from the warehouse", "一次从展厅中央出发的巡检")}</h2>
+    <h2>{t("One clockwise circuit around the smart logistics facility", "一次绕智慧仓分拣岛的顺时针闭环巡检")}</h2>
     <p>{t(
-      "G1 starts at the intersection of the showroom aisles. After the inbound stop it turns back toward the intersection and follows the next aisle to inventory. Compare the instant the waypoint changes with the time the measured pelvis heading starts to turn.",
-      "G1 从展厅中央的十字通道出发，在收货口停留后折回路口，再转入通往库存区的走廊。控制器切换目标点时，身体需要时间调整朝向。把指令与实测骨盆朝向放在同一条时间轴上，就能看到这段间隔。",
+      "G1 departs the charging dock (0, 0) and runs a continuous 8.56 m × 8.60 m clockwise circuit around the central dispatch block without backtracking: north past Inbound Receiving (0, 4.6), east across Dispatch & Sort (4.8, 8.6), south down the double-sided high-bay rack corridor (x = 8.56 m), and west past Smart Inventory (4.8, 0) back to the dock.",
+      "G1 从充电坞（0, 0）出发，沿 8.56 m × 8.60 m 的顺时针闭合环线绕中央分拣岛连续巡检，全程无折返：先北上停靠收货分拣口（0, 4.6），右转沿北走廊经停发货复核站（4.8, 8.6），再南下穿过东侧双排高架货架巷道（x = 8.56 m），最后沿主通道西行停靠智能立体库（4.8, 0）并返回充电坞。",
     )}</p>
     <figure class="moments">
       {moments.map(([sec, title, body]) => (
@@ -32,8 +32,8 @@ const runs = [
       ))}
     </figure>
     <p>{t(
-      "At inventory, the task requires four continuous seconds within 0.55 m of the station at a measured speed of at most 0.28 m/s. G1 meets that condition at 31.66 s and finishes its return at 60.04 s. Running the same seven-waypoint mission with Agibot A3 under its own tracker reaches inventory dwell at 30.26 s and docks at 57.84 s—both with zero rack contacts across every 50 Hz clearance sample.",
-      "到了库存区，“检查完成”也有具体含义：机器人须在站点半径 0.55 米内，以不超过 0.28 米/秒的实测地速连续停留 4 秒。G1 在 31.66 秒满足条件，于 60.04 秒完成返航；由专属跟踪策略驱动的智元 A3 在同一条七路点任务上于 30.26 秒完成库存停留、57.84 秒返航归位——两台机器人在全程 50 Hz 净空采样中均为零货架接触。",
+      "At inventory, completion requires four continuous seconds within 0.55 m of the station at a measured speed of at most 0.28 m/s. G1 meets that condition at 75.56 s and docks at 88.32 s. Running the same seven-waypoint clockwise circuit with Agibot A3 under its own tracker completes inventory dwell at 70.18 s and docks at 82.30 s—both with zero rack contacts across every 50 Hz clearance sample.",
+      "到了库存区，“检查完成”具有明确的物理判据：机器人须在站点半径 0.55 米内，以不超过 0.28 米/秒的实测地速连续驻留 4 秒。G1 在 75.56 秒满足条件，于 88.32 秒完成环线归位；由专属跟踪策略驱动的智元 A3 在同一条七路点顺时针环线上于 70.18 秒完成库存驻留、82.30 秒归位——两台机器人在全程 50 Hz 净空采样中均为零货架接触。",
     )}</p>
     <div class="table-wrap">
       <table class="runs">

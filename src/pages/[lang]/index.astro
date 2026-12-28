@@ -17,14 +17,14 @@ const capabilities=[
  [t("Manipulation","操作"),t("Act on the world.","与物体互动。"),t("Coordinate the whole body to reach, grasp and carry objects, adjusting to feedback throughout the task.","协调全身完成伸手、抓取和搬运，在执行过程中根据反馈持续调整动作。")]
 ];
 ---
-<Layout lang={lang} title={t("In step with you.","与你同行。")} description={mission}>
+<Layout lang={lang} title={t("Built to live and evolve alongside us.","与我们共同生活、共同成长。")} description={mission}>
   <div class="lab">
     <section id="vision">
       <div class="cinema">
         <img src={mediaUrl("/behaviorgpt/portrait.webp")} width="1920" height="816" alt="" fetchpriority="high"/>
         <div class="wrap">
           <small>01　/　{t("Our Vision","研究愿景")}</small>
-          <h1>{t("In step ","与你")}<br/>{t("with you.","同行。")}</h1>
+          <h1>{lang==="en"?<>Built to live<br/>and evolve<br/>alongside us.</>:<>与我们共同生活、<br/>共同成长。</>}</h1>
           <p>Omni Embodied Generalist AI (OMEGA) Team</p>
           <a href="#solutions">{t("Discover our research","探索我们的研究")} ↓</a>
         </div>
